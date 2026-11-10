@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EcoSystem: gestión de residuos reciclables en el Rímac" />
+    <title>Mapa · EcoSystem</title>
+  </head>
+  <body>
+    <nav id="navbar"></nav>
+    <main class="container py-4 vstack gap-4">
+      <header class="eco-card p-4 text-center">
+        <span class="eco-badge">Gestión ambiental ciudadana</span>
+        <h1 class="eco-title h2 mt-2">Mapa de contenedores del Rímac</h1>
+      </header>
+
+      <section class="row g-3" aria-label="Indicadores">
+        <div class="col-12 col-sm-4"><div class="eco-card p-3 text-center"><p class="text-muted mb-0">Activos</p><p id="total" class="eco-stat mb-0">0</p></div></div>
+        <div class="col-12 col-sm-4"><div class="eco-card p-3 text-center"><p class="text-muted mb-0">Disponibles</p><p id="available" class="eco-stat ok mb-0">0</p></div></div>
+        <div class="col-12 col-sm-4"><div class="eco-card p-3 text-center"><p class="text-muted mb-0">Llenos</p><p id="full" class="eco-stat full mb-0">0</p></div></div>
+      </section>
+
+      <section class="eco-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 mb-0">Contenedores georreferenciados</h2>
+          <button id="refresh" class="btn btn-dark btn-sm" type="button">Actualizar mapa</button>
+        </div>
+        <div id="map" role="application" aria-label="Mapa de contenedores"></div>
+      </section>
+
+      <section class="eco-card p-4">
+        <h2 class="h5 border-bottom pb-2">Reportar contenedor lleno</h2>
+        <p id="loginHint" class="alert alert-info d-none">
+          Para reportar necesitas <a href="index.html">iniciar sesión</a>.
+        </p>
+        <form id="reportForm" class="row g-3 align-items-end">
+          <div class="col-md-8">
+            <label for="selected" class="form-label">Contenedor seleccionado</label>
+            <input id="selected" class="form-control" readonly placeholder="Selecciona un marcador verde" />
+          </div>
+          <div class="col-md-4 d-grid">
+            <button id="reportButton" type="submit" class="btn btn-eco">Enviar reporte</button>
+          </div>
+        </form>
+        <div id="message" aria-live="polite"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/map.ts"></script>
+  </body>
+</html>

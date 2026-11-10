@@ -1,0 +1,48 @@
+/* Variables CSS: se definen en :root y se HEREDAN por todo el documento (herencia),
+   y las reglas más específicas las sobrescriben (cascada). */
+:root {
+  --eco-primary: #059669;
+  --eco-primary-dark: #047857;
+  --eco-danger: #e11d48;
+  --eco-surface: #f8fafc;
+  --eco-text: #1e293b;
+  --eco-radius: 0.9rem;
+}
+
+body {
+  background: var(--eco-surface);
+  color: var(--eco-text);            /* heredado por p, label, td, etc. */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+.eco-navbar { background: var(--eco-primary-dark); }
+.eco-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--eco-radius);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
+}
+.eco-badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--eco-primary-dark);
+  background: #d1fae5;
+}
+.eco-title { font-weight: 800; letter-spacing: -0.02em; }
+.btn-eco { background: var(--eco-primary); border-color: var(--eco-primary); color: #fff; }
+.btn-eco:hover, .btn-eco:focus { background: var(--eco-primary-dark); border-color: var(--eco-primary-dark); color: #fff; }
+
+.eco-stat { font-size: 2rem; font-weight: 800; }
+.eco-stat.ok { color: var(--eco-primary); }
+.eco-stat.full { color: var(--eco-danger); }
+
+#map { width: 100%; height: 480px; border-radius: var(--eco-radius); z-index: 1; }
+
+.eco-login { max-width: 26rem; margin: 6vh auto; }
+.table > :not(caption) > * > * { vertical-align: middle; }

@@ -1,0 +1,113 @@
+import { clearSession, getSession } from "./auth";
+import { API_URL } from "./config";
+import type {
+  Container,
+  DropAndGoRequest,
+  LoginResponse,
+  Multiplier,
+  Parameter,
+  Policies,
+  ReportFullResult,
+  Staff,
+} from "./types";
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Convierte el `detail` de FastAPI (texto o lista de errores de validación) a un mensaje legible. */
+function extractDetail(body: unknown, fallback: string): string {
+  const detail = (body as { detail?: unknown } | null)?.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail
+      .map((d: { msg?: string; loc?: unknown[] }) => `${d.loc?.slice(1).join(".") ?? ""}: ${d.msg ?? ""}`)
+      .join(" · ");
+  }
+  return fallback;
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const session = getSession();
+  if (session) headers["Authorization"] = `Bearer ${session.token}`;
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, "No se pudo conectar con el servidor. ¿Está encendido el backend?");
+  }
+
+  if (response.status === 204) return undefined as T;
+  const data: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    if (response.status === 401 && session) {
+      clearSession(); // token vencido o inválido
+      window.location.replace("index.html");
+    }
+    throw new ApiError(response.status, extractDetail(data, `Error HTTP ${response.status}`));
+  }
+  return data as T;
+}
+
+export const api = {
+  login: (email: string, password: string) =>
+    request<LoginResponse>("POST", "/auth/login", { email, password }),
+  register: (payload: { full_name: string; email: string; password: string; zone_sector: string }) =>
+    request<{ id: number }>("POST", "/auth/register", payload),
+
+  containers: () => request<Container[]>("GET", "/containers/"),
+  reportFull: (containerId: number) =>
+    request<ReportFullResult>("POST", `/containers/${containerId}/report-full`),
+
+  createWasteReport: (payload: {
+    description: string;
+    photo_evidence_url: string;
+    address_reference: string;
+    latitude: number;
+    longitude: number;
+  }) => request<{ id: number }>("POST", "/waste-reports/", payload),
+
+  createDropAndGo: (payload: {
+    container_code: string;
+    material_type: string;
+    weight_range_declared: string;
+    zone_sector: string;
+  }) => request<DropAndGoRequest>("POST", "/drop-and-go/requests", payload),
+  myDropAndGo: (citizenId: number) =>
+    request<DropAndGoRequest[]>("GET", `/drop-and-go/requests/citizen/${citizenId}`),
+
+  policies: () => request<Policies>("GET", "/governance/policies"),
+  setParameter: (key: string, value: number, description: string, unit: string) =>
+    request<Parameter>("PUT", `/governance/policies/parameters/${key}`, {
+      param_value: value,
+      description,
+      unit,
+    }),
+  saveMultiplier: (material: string, points: number) =>
+    request<Multiplier>("POST", "/governance/policies/multipliers", {
+      material_type: material,
+      points_per_kg: points,
+    }),
+  staff: () => request<Staff[]>("GET", "/governance/staff"),
+  createStaff: (payload: {
+    full_name: string;
+    email: string;
+    password: string;
+    role: string;
+    zone_sector: string;
+  }) => request<Staff>("POST", "/governance/staff", payload),
+  deactivateStaff: (id: number) => request<{ status: string }>("DELETE", `/governance/staff/${id}`),
+};

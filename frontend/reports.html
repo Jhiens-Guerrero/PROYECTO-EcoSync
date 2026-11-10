@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EcoSystem: gestión de residuos reciclables en el Rímac" />
+    <title>Denunciar · EcoSystem</title>
+  </head>
+  <body>
+    <nav id="navbar"></nav>
+    <main class="container py-4" style="max-width: 40rem">
+      <section class="eco-card p-4">
+        <span class="eco-badge">Fiscalización ambiental</span>
+        <h1 class="h4 eco-title mt-2">Denuncia de basura abandonada</h1>
+        <form id="wasteForm" class="vstack gap-3" novalidate>
+          <div>
+            <label for="desc" class="form-label">Descripción del residuo</label>
+            <textarea id="desc" class="form-control" rows="3" minlength="5" maxlength="250"
+                      placeholder="Ej. Acumulación de desmonte y bolsas rotas" required></textarea>
+          </div>
+          <div>
+            <label for="ref" class="form-label">Referencia de dirección</label>
+            <input id="ref" class="form-control" minlength="3" maxlength="200" required />
+          </div>
+          <div>
+            <label for="photo" class="form-label">URL de la evidencia fotográfica</label>
+            <input id="photo" class="form-control" maxlength="300" value="/static/uploads/denuncia.jpg" required />
+          </div>
+          <fieldset class="row g-2">
+            <legend class="form-label">Ubicación</legend>
+            <div class="col"><input id="lat" class="form-control" aria-label="Latitud" value="-12.0251" required /></div>
+            <div class="col"><input id="lon" class="form-control" aria-label="Longitud" value="-77.0312" required /></div>
+          </fieldset>
+          <button id="gps" type="button" class="btn btn-outline-success">Capturar coordenadas GPS</button>
+          <button id="submit" type="submit" class="btn btn-dark">Enviar denuncia</button>
+        </form>
+        <div id="message" aria-live="polite"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/reports.ts"></script>
+  </body>
+</html>

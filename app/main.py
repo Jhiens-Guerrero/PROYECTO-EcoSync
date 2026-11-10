@@ -1,0 +1,68 @@
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import get_settings
+from app.core.database import Base, SessionLocal, engine, init_postgis_extension
+from app.core.web import SecurityHeadersMiddleware, register_exception_handlers
+
+# Importación explícita: si un módulo está roto, la app NO arranca (no se oculta el error).
+from app.modules.auth import models as _auth_models  # noqa: F401
+from app.modules.auth.router import router as auth_router
+from app.modules.containers import models as _container_models  # noqa: F401
+from app.modules.containers.router import router as containers_router
+from app.modules.drop_and_go import models as _dng_models  # noqa: F401
+from app.modules.drop_and_go.router import router as drop_and_go_router
+from app.modules.governance import models as _gov_models  # noqa: F401
+from app.modules.governance.router import router as governance_router
+from app.modules.governance.seed import seed_admin, seed_policies
+from app.modules.waste_reports import models as _waste_models  # noqa: F401
+from app.modules.waste_reports.router import router as waste_reports_router
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    settings.assert_production_ready()
+    init_postgis_extension()
+    Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        seed_policies(db)
+        seed_admin(db)
+    yield
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title=settings.PROJECT_NAME, version="2.0.0-Sprint3", lifespan=lifespan)
+
+    app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins_list,  # lista blanca explícita, no "*"
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+    register_exception_handlers(app)
+
+    for router in (
+        auth_router,
+        containers_router,
+        drop_and_go_router,
+        governance_router,
+        waste_reports_router,
+    ):
+        app.include_router(router, prefix=settings.API_V1_STR)
+
+    @app.get("/health", tags=["Infraestructura"])
+    def health():
+        return {"status": "ok"}
+
+    return app
+
+
+app = create_app()

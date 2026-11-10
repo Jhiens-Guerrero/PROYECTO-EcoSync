@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EcoSystem: gestión de residuos reciclables en el Rímac" />
+    <title>Registro · EcoSystem</title>
+  </head>
+  <body>
+    <main class="eco-login px-3">
+      <section class="eco-card p-4">
+        <header class="text-center mb-4">
+          <h1 class="eco-title h3">Crear cuenta ciudadana</h1>
+        </header>
+        <form id="registerForm" class="vstack gap-3" novalidate>
+          <div>
+            <label for="fullName" class="form-label">Nombre completo</label>
+            <input id="fullName" class="form-control" minlength="2" maxlength="120" required />
+          </div>
+          <div>
+            <label for="email" class="form-label">Correo electrónico</label>
+            <input id="email" type="email" class="form-control" autocomplete="username" required />
+          </div>
+          <div>
+            <label for="password" class="form-label">Contraseña</label>
+            <input id="password" type="password" class="form-control" autocomplete="new-password"
+                   minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" required />
+            <div class="form-text">Mínimo 8 caracteres, con letras y números.</div>
+          </div>
+          <div>
+            <label for="sector" class="form-label">Sector</label>
+            <input id="sector" class="form-control" value="Rímac Centro" maxlength="80" />
+          </div>
+          <button id="submit" type="submit" class="btn btn-eco">Registrarme</button>
+        </form>
+        <div id="message"></div>
+        <p class="text-center small mt-3 mb-0">¿Ya tienes cuenta? <a href="index.html">Ingresar</a></p>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/register.ts"></script>
+  </body>
+</html>

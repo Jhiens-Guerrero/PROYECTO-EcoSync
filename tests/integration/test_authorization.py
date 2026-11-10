@@ -1,0 +1,58 @@
+"""Matriz de autorización: sin token = 401, rol incorrecto = 403 (OWASP A01)."""
+import pytest
+
+from tests.integration.conftest import token_for
+
+C = "/api/v1/containers"
+G = "/api/v1/governance"
+D = "/api/v1/drop-and-go"
+W = "/api/v1/waste-reports"
+
+NEW_CONTAINER = {"code": "X-1", "name": "n", "address": "a", "latitude": -12.0365, "longitude": -77.0241}
+UPDATE = {"name": "n", "address": "a", "latitude": -12.0365, "longitude": -77.0241, "capacity_kg": 10}
+STAFF = {"full_name": "Eva Ruiz", "email": "eva@eco.pe", "password": "Clave1234", "role": "SUPERVISOR"}
+PARAM = {"param_value": 3, "description": "umbral de prueba"}
+DNG = {"container_code": "C-1", "material_type": "PLASTICO", "weight_range_declared": "5-10kg"}
+WASTE = {"description": "Desmonte", "photo_evidence_url": "/x.jpg", "address_reference": "Jr. X",
+         "latitude": -12.03, "longitude": -77.03}
+
+# (método, url, cuerpo, roles permitidos)
+PROTECTED = [
+    ("post", f"{C}/", NEW_CONTAINER, {"ADMIN", "COORDINADOR"}),
+    ("put", f"{C}/1", UPDATE, {"ADMIN", "COORDINADOR"}),
+    ("delete", f"{C}/1", None, {"ADMIN", "COORDINADOR"}),
+    ("get", f"{G}/policies", None, {"ADMIN"}),
+    ("put", f"{G}/policies/parameters/K", PARAM, {"ADMIN"}),
+    ("post", f"{G}/policies/multipliers", {"material_type": "X1", "points_per_kg": 1}, {"ADMIN"}),
+    ("post", f"{G}/staff", STAFF, {"ADMIN"}),
+    ("get", f"{G}/staff", None, {"ADMIN"}),
+    ("delete", f"{G}/staff/1", None, {"ADMIN"}),
+    ("post", f"{D}/containers/C-1/empty", None, {"ADMIN", "COORDINADOR", "OPERARIO", "CONDUCTOR"}),
+    ("post", f"{D}/sectors/Rimac/announce-arrival", None, {"ADMIN", "COORDINADOR", "CONDUCTOR"}),
+    ("post", f"{D}/requests", DNG, {"CIUDADANO"}),
+    ("post", f"{W}/", WASTE, {"CIUDADANO"}),
+    ("get", f"{W}/pending", None, {"ADMIN", "COORDINADOR", "SUPERVISOR"}),
+    ("post", f"{C}/1/report-full", None,
+     {"CIUDADANO", "ADMIN", "COORDINADOR", "SUPERVISOR", "OPERARIO", "CONDUCTOR"}),
+]
+ALL_ROLES = ["CIUDADANO", "ADMIN", "COORDINADOR", "SUPERVISOR", "OPERARIO", "CONDUCTOR"]
+
+
+@pytest.mark.parametrize("method,url,body,_", PROTECTED)
+def test_no_token_is_401(anon, method, url, body, _):
+    assert anon.request(method.upper(), url, json=body).status_code == 401
+
+
+@pytest.mark.parametrize("method,url,body,allowed", PROTECTED)
+def test_forbidden_roles_get_403(anon, method, url, body, allowed):
+    for role in ALL_ROLES:
+        if role in allowed:
+            continue
+        r = anon.request(method.upper(), url, json=body, headers=token_for(1, role))
+        assert r.status_code == 403, f"{role} en {method.upper()} {url}"
+
+
+def test_public_endpoints_stay_public(anon):
+    assert anon.get(f"{C}/").status_code == 200
+    assert anon.get(f"{C}/nearby").status_code == 200
+    assert anon.get("/health").json() == {"status": "ok"}

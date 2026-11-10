@@ -1,0 +1,20 @@
+import { resolve } from "node:path";
+import { defineConfig } from "vite";
+
+const page = (name: string) => resolve(__dirname, `${name}.html`);
+
+export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        index: page("index"),
+        register: page("register"),
+        map: page("map"),
+        reports: page("reports"),
+        dropandgo: page("dropandgo"),
+        admin: page("admin"),
+      },
+    },
+  },
+  server: { port: 5173 },
+});

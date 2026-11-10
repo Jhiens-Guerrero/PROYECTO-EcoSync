@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EcoSystem: gestión de residuos reciclables en el Rímac" />
+    <title>Drop & Go · EcoSystem</title>
+  </head>
+  <body>
+    <nav id="navbar"></nav>
+    <main class="container py-4 vstack gap-4">
+      <section class="eco-card p-4">
+        <h1 class="h4 eco-title">Solicitud Drop &amp; Go</h1>
+        <form id="dngForm" class="row g-3">
+          <div class="col-md-6">
+            <label for="container" class="form-label">Contenedor</label>
+            <select id="container" class="form-select" required></select>
+          </div>
+          <div class="col-md-3">
+            <label for="material" class="form-label">Material</label>
+            <select id="material" class="form-select">
+              <option>PLASTICO</option><option>PAPEL</option><option>VIDRIO</option><option>METAL</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="weight" class="form-label">Peso declarado</label>
+            <select id="weight" class="form-select">
+              <option>1-5kg</option><option>5-10kg</option><option>10-20kg</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="sector" class="form-label">Sector</label>
+            <input id="sector" class="form-control" value="Rímac Centro" maxlength="80" />
+          </div>
+          <div class="col-md-6 d-grid align-items-end">
+            <button id="submit" type="submit" class="btn btn-eco">Registrar solicitud</button>
+          </div>
+        </form>
+        <div id="message" aria-live="polite"></div>
+      </section>
+      <section class="eco-card p-4">
+        <h2 class="h5">Mis solicitudes</h2>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead><tr><th>Paquete</th><th>Contenedor</th><th>Material</th><th>Peso</th><th>Estado</th><th>Fecha</th></tr></thead>
+            <tbody id="history"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/dropandgo.ts"></script>
+  </body>
+</html>
