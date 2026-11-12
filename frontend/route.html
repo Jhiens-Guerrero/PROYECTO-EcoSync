@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EcoSystem: ruta optimizada de recolección del día" />
+    <title>Ruta del día · EcoSystem</title>
+  </head>
+  <body>
+    <nav id="navbar"></nav>
+    <main class="container py-4 vstack gap-4">
+      <header class="eco-card p-4 text-center">
+        <span class="eco-badge">Módulo operativo de recolección</span>
+        <h1 class="eco-title h2 mt-2">Ruta optimizada del día</h1>
+        <p class="text-muted mb-0">
+          El sistema recorre únicamente los contenedores reportados como llenos,
+          minimizando la distancia total del trayecto.
+        </p>
+      </header>
+
+      <section class="row g-3" aria-label="Indicadores de la ruta">
+        <div class="col-6 col-lg-3">
+          <div class="eco-card p-3 text-center">
+            <p class="text-muted mb-0">Paradas</p>
+            <p id="stopsCount" class="eco-stat mb-0">—</p>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="eco-card p-3 text-center">
+            <p class="text-muted mb-0">Completadas</p>
+            <p id="completedCount" class="eco-stat ok mb-0">—</p>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="eco-card p-3 text-center">
+            <p class="text-muted mb-0">Distancia total</p>
+            <p id="distance" class="eco-stat mb-0">—</p>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="eco-card p-3 text-center">
+            <p class="text-muted mb-0">Duración estimada</p>
+            <p id="duration" class="eco-stat mb-0">—</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="eco-card p-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="h5 mb-0">Secuencia de paradas</h2>
+          <div class="d-flex gap-2">
+            <button id="generate" class="btn btn-eco btn-sm" type="button">
+              Obtener ruta del día
+            </button>
+            <button id="refresh" class="btn btn-dark btn-sm" type="button">Actualizar</button>
+          </div>
+        </div>
+        <div id="map" role="application" aria-label="Mapa de la ruta optimizada"></div>
+      </section>
+
+      <section class="eco-card p-4">
+        <h2 class="h5 border-bottom pb-2">Paradas asignadas</h2>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Contenedor</th>
+                <th scope="col">Dirección</th>
+                <th scope="col">Tramo</th>
+                <th scope="col">Llegada est.</th>
+                <th scope="col">Estado</th>
+                <th scope="col"><span class="visually-hidden">Acción</span></th>
+              </tr>
+            </thead>
+            <tbody id="stops">
+              <tr>
+                <td colspan="7" class="text-center text-muted">
+                  Pulsa «Obtener ruta del día» para comenzar tu jornada.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="message" aria-live="polite"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/route.ts"></script>
+  </body>
+</html>

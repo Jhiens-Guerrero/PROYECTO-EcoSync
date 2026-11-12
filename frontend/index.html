@@ -25,6 +25,25 @@
           </div>
           <button id="submit" type="submit" class="btn btn-eco">Ingresar</button>
         </form>
+
+        <!-- RF-001: segunda vía de acceso para el ciudadano. El bloque arranca
+             oculto y solo se muestra si la API confirma que Google está
+             configurado en este entorno. -->
+        <div id="googleBlock" class="d-none">
+          <div class="d-flex align-items-center gap-2 my-3" aria-hidden="true">
+            <hr class="flex-grow-1 m-0" />
+            <span class="text-muted small">o</span>
+            <hr class="flex-grow-1 m-0" />
+          </div>
+          <button id="googleButton" type="button" class="btn btn-outline-dark w-100">
+            Continuar con Google
+          </button>
+          <p class="text-muted small text-center mt-2 mb-0">
+            Solo para ciudadanos. El personal operativo ingresa con las
+            credenciales asignadas por el Supervisor.
+          </p>
+        </div>
+
         <div id="message"></div>
         <p class="text-center small mt-3 mb-0">
           ¿No tienes cuenta? <a href="register.html">Regístrate</a> ·

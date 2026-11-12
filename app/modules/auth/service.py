@@ -75,3 +75,48 @@ class AuthService:
     def issue_token(self, email: str, password: str) -> str:
         user = self.authenticate(email, password)
         return create_access_token(user.id, user.role)
+
+  # ----------------------------------------------- Google OAuth 2.0 (RF-001)
+    def login_with_google(self, identity: GoogleIdentity) -> LoginOutput:
+        """Inicia sesión con una identidad ya verificada por Google.
+
+        Si la cuenta no existe se crea como CIUDADANO, igual que en el registro
+        por formulario: el proveedor externo nunca decide el rol.
+
+        El personal operativo queda **excluido** de esta vía a propósito. RF-008
+        y RF-013 exigen que conductores y operarios entren "exclusivamente con
+        credenciales provistas por el Supervisor", y permitir lo contrario
+        abriría una escalada real: quien controlase el buzón de Google asociado
+        a una cuenta de ADMIN entraría como ADMIN sin saber su contraseña.
+        """
+        user = self._users.find_by_email(identity.email)
+
+        if user is None:
+            # Hash aleatorio e irrecuperable: la cuenta solo entra por Google
+            # hasta que su dueño establezca una contraseña.
+            user = self._users.save(
+                User(
+                    full_name=identity.full_name,
+                    email=identity.email,
+                    password_hash=hash_password(secrets.token_urlsafe(48)),
+                    role=UserRole.CIUDADANO.value,
+                )
+            )
+        else:
+            if not user.is_active:
+                raise InvalidCredentialsError
+            if UserRole(user.role) != UserRole.CIUDADANO:
+                raise StaffMustUseCredentialsError
+
+        return self._session_for(user)
+
+    # ------------------------------------------------------------- internos
+    def _session_for(self, user: User) -> LoginOutput:
+        role = UserRole(user.role)
+        return LoginOutput(
+            access_token=create_access_token(user.id, role.value),
+            user_id=user.id,
+            full_name=user.full_name,
+            role=role,
+            eco_points=user.eco_points_balance,
+        )
