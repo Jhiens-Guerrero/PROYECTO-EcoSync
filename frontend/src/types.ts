@@ -83,3 +83,37 @@ export interface Staff {
   zone_sector: string;
   is_active: boolean;
 }
+
+export interface RouteStop {
+  id: number;
+  sequence: number;
+  container_code: string;
+  container_name: string;
+  address: string;
+  distance_from_previous_m: number;
+  eta_minutes: number;
+  status: string;
+}
+
+export interface RouteDetail {
+  id: number;
+  stops_count: number;
+  completed_stops: number;
+  total_distance_m: number;
+  estimated_duration_min: number;
+  stops: RouteStop[];
+}
+
+export interface RouteSummary {
+  id: number;
+  driver_id: number;
+  driver_name?: string | null;
+  service_date: string;
+  status: string;
+  total_distance_m: number;
+  estimated_duration_min: number;
+  stops_count: number;
+  completed_stops: number;
+  pending_stops: number;
+  progress_percent: number;
+}

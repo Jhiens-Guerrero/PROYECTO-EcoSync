@@ -13,6 +13,8 @@ export default defineConfig({
         reports: page("reports"),
         dropandgo: page("dropandgo"),
         admin: page("admin"),
+        monitor: page("monitor"),
+        route: page("route"),
       },
     },
   },

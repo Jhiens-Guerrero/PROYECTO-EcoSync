@@ -20,7 +20,6 @@ export class ApiError extends Error {
   }
 }
 
-/** Convierte el `detail` de FastAPI (texto o lista de errores de validación) a un mensaje legible. */
 function extractDetail(body: unknown, fallback: string): string {
   const detail = (body as { detail?: unknown } | null)?.detail;
   if (typeof detail === "string") return detail;
@@ -54,7 +53,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
   if (!response.ok) {
     if (response.status === 401 && session) {
-      clearSession(); // token vencido o inválido
+      clearSession();
       window.location.replace("index.html");
     }
     throw new ApiError(response.status, extractDetail(data, `Error HTTP ${response.status}`));
@@ -110,4 +109,18 @@ export const api = {
     zone_sector: string;
   }) => request<Staff>("POST", "/governance/staff", payload),
   deactivateStaff: (id: number) => request<{ status: string }>("DELETE", `/governance/staff/${id}`),
+
+  // Módulo de enrutamiento
+  generateDailyRoute: () => request<any>("POST", "/routing/routes/daily"),
+  myRouteToday: () => request<any>("GET", "/routing/routes/me/today"),
+  activeRoutes: () => request<any[]>("GET", "/routing/routes/active"),
+  routeDetails: (routeId: number) => request<any>("GET", `/routing/routes/${routeId}`),
+  routeGeoJSON: (routeId: number) => request<any>("GET", `/routing/routes/${routeId}/geojson`),
+  completeStop: (routeId: number, stopId: number) =>
+    request<any>("POST", `/routing/routes/${routeId}/stops/${stopId}/complete`),
+
+  // Google OAuth (RF-001)
+  googleAuthorize: () => request<any>("GET", "/auth/google/authorize"),
+  googleCallback: (payload: { code: string; state: string }) =>
+  request<LoginResponse>("POST", "/auth/google/callback", payload),
 };

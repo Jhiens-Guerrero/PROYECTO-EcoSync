@@ -53,6 +53,8 @@ const LINKS: NavLink[] = [
   { href: "dropandgo.html", label: "Drop & Go", roles: ["CIUDADANO"] },
   { href: "reports.html", label: "Denunciar", roles: ["CIUDADANO"] },
   { href: "admin.html", label: "Gobernanza", roles: ["ADMIN"] },
+  { href: "reports.html", label: "Denunciar", roles: ["CIUDADANO"] },
+  { href: "admin.html", label: "Gobernanza", roles: ["ADMIN"] },
 ];
 
 /** Barra de navegación Bootstrap según el rol de la sesión. */

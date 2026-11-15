@@ -173,6 +173,7 @@ async function drawMap(routeId: number): Promise<void> {
 async function loadRoute(): Promise<void> {
   try {
     current = await api.myRouteToday();
+    if (!current) return;
     renderSummary(current);
     renderStops(current);
     await drawMap(current.id);
@@ -194,6 +195,7 @@ generateButton.addEventListener("click", async () => {
   setBusy(generateButton, true);
   try {
     current = await api.generateDailyRoute();
+    if (!current) return;
     showAlert(
       message,
       `Ruta generada con ${current.stops_count} paradas · ${formatKm(current.total_distance_m)}.`,

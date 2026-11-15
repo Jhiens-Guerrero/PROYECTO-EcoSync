@@ -62,7 +62,7 @@ async function completeGoogleLogin(code: string, state: string): Promise<void> {
 
   setBusy(googleButton, true);
   try {
-    const session = saveSession(await api.googleCallback(code));
+    const session = saveSession(await api.googleCallback({ code, state }));
     window.location.assign(homeFor(session.role));
   } catch (error) {
     showAlert(message, (error as Error).message, "danger");

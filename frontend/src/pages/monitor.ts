@@ -1,11 +1,5 @@
 /**
  * Monitoreo de rutas activas para el Supervisor de Operaciones (RF-023).
- *
- * La ERS pide seguimiento "en tiempo real". Se resuelve con un refresco
- * periódico del endpoint en lugar de WebSockets: el proyecto no incorpora
- * ninguna tecnología de mensajería en tiempo real y añadirla por una tabla de
- * progreso no se justifica. El intervalo se puede desactivar desde la propia
- * página para no consumir cuota cuando nadie la está mirando.
  */
 import { api } from "../api";
 import { requireRole } from "../auth";
