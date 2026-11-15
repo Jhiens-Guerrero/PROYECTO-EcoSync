@@ -1,5 +1,6 @@
 import logging
 from contextlib import asynccontextmanager
+from sqlalchemy import text
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,21 +21,36 @@ from app.modules.governance.router import router as governance_router
 from app.modules.governance.seed import seed_admin, seed_policies
 from app.modules.waste_reports import models as _waste_models  # noqa: F401
 from app.modules.waste_reports.router import router as waste_reports_router
+from app.modules.routing import models as _routing_models  # noqa: F401
+from app.modules.routing.router import router as routing_router
+
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 settings = get_settings()
 
+INIT_LOCK_KEY = 827341
 
-@asynccontextmanager
 async def lifespan(_: FastAPI):
-    settings.assert_production_ready()
-    init_postgis_extension()
-    Base.metadata.create_all(bind=engine)
-    with SessionLocal() as db:
-        seed_policies(db)
-        seed_admin(db)
-    yield
+       settings.assert_production_ready()
+       # Varios trabajadores arrancan a la vez: solo uno inicializa la BD; los demás esperan.
+       with engine.connect() as lock_conn:
+           lock_conn.execute(text("SELECT pg_advisory_lock(:k)"), {"k": INIT_LOCK_KEY})
+           lock_conn.commit()
+           try:
+               init_postgis_extension()
+               Base.metadata.create_all(bind=engine)
+               with SessionLocal() as db:
+                   seed_policies(db)
+                   seed_admin(db)
+           finally:
+               lock_conn.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": INIT_LOCK_KEY})
+               lock_conn.commit()
+       yield
+
+
+
+
 
 
 def create_app() -> FastAPI:
@@ -54,6 +70,7 @@ def create_app() -> FastAPI:
         containers_router,
         drop_and_go_router,
         governance_router,
+        routing_router,
         waste_reports_router,
     ):
         app.include_router(router, prefix=settings.API_V1_STR)

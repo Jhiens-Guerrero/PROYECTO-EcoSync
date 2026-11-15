@@ -1,4 +1,5 @@
 from app.core.security import create_access_token, hash_password, needs_rehash, verify_password
+from app.modules.auth.google import GoogleIdentity
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.repository import IUserRepository
 from app.modules.auth.schemas import (
@@ -7,6 +8,7 @@ from app.modules.auth.schemas import (
     LoginInput,
     LoginOutput,
 )
+import secrets
 
 
 class EmailAlreadyRegisteredError(Exception):
@@ -21,6 +23,8 @@ class InvalidRoleError(Exception):
     def __init__(self, expected_role: UserRole):
         self.expected_role = expected_role
 
+class StaffMustUseCredentialsError(Exception):
+    pass
 
 class AuthService:
     def __init__(self, users: IUserRepository):
@@ -100,6 +104,7 @@ class AuthService:
                     email=identity.email,
                     password_hash=hash_password(secrets.token_urlsafe(48)),
                     role=UserRole.CIUDADANO.value,
+                    eco_points_balance=0, 
                 )
             )
         else:
