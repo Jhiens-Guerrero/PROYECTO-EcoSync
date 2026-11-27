@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EcoSystem: billetera de Puntos Ecológicos" />
+    <title>Mi billetera · EcoSystem</title>
+  </head>
+  <body>
+    <nav id="navbar"></nav>
+    <main class="container py-4 vstack gap-4">
+      <header class="eco-card p-4 text-center">
+        <span class="eco-badge">Billetera ecológica</span>
+        <h1 class="eco-title h2 mt-2">Mis Puntos Ecológicos</h1>
+        <p class="text-muted mb-0">
+          Los puntos se acreditan cuando la planta pesa y valida tu paquete.
+        </p>
+      </header>
+
+      <section class="row g-3" aria-label="Resumen de la billetera">
+        <div class="col-6 col-lg-3">
+          <div class="eco-card p-3 text-center">
+            <p class="text-muted mb-0">Saldo disponible</p>
+            <p id="balance" class="eco-stat ok mb-0">—</p>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="eco-card p-3 text-center">
+            <p class="text-muted mb-0">Total acreditado</p>
+            <p id="credited" class="eco-stat mb-0">—</p>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="eco-card p-3 text-center">
+            <p class="text-muted mb-0">Material reciclado</p>
+            <p id="weight" class="eco-stat mb-0">—</p>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="eco-card p-3 text-center">
+            <p class="text-muted mb-0">CO₂ evitado</p>
+            <p id="co2" class="eco-stat ok mb-0">—</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="eco-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h5 mb-0">Historial de movimientos</h2>
+          <button id="refresh" class="btn btn-dark btn-sm" type="button">Actualizar</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Movimiento</th>
+                <th scope="col">Detalle</th>
+                <th scope="col">Peso</th>
+                <th scope="col" class="text-end">Puntos</th>
+              </tr>
+            </thead>
+            <tbody id="history">
+              <tr>
+                <td colspan="5" class="text-center text-muted">Cargando…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="message" aria-live="polite"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/wallet.ts"></script>
+  </body>
+</html>
