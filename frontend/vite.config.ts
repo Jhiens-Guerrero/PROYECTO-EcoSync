@@ -15,6 +15,8 @@ export default defineConfig({
         admin: page("admin"),
         monitor: page("monitor"),
         route: page("route"),
+        plant: page("plant"), // Integrante 2
+        wallet: page("wallet"), // Integrante 2
       },
     },
   },
