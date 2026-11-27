@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     LOGIN_RATE_LIMIT_CALLS: int = 5
     LOGIN_RATE_LIMIT_WINDOW_SECONDS: int = 60
 
+    #
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/v1/auth/google/callback"
+
     @field_validator("SECRET_KEY")
     @classmethod
     def _min_length(cls, value: str) -> str:
