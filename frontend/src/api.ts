@@ -5,10 +5,15 @@ import type {
   DropAndGoRequest,
   LoginResponse,
   Multiplier,
+  PackageLookup,
+  PackageValidationPayload,
+  PackageValidationResult,
   Parameter,
+  PointsQuote,
   Policies,
   ReportFullResult,
   Staff,
+  Wallet,
 } from "./types";
 
 export class ApiError extends Error {
@@ -122,5 +127,22 @@ export const api = {
   // Google OAuth (RF-001)
   googleAuthorize: () => request<any>("GET", "/auth/google/authorize"),
   googleCallback: (payload: { code: string; state: string }) =>
-  request<LoginResponse>("POST", "/auth/google/callback", payload),
+    request<LoginResponse>("POST", "/auth/google/callback", payload),
+
+  /* ------------------------------------ Integrante 2: planta y billetera */
+  lookupPackage: (code: string) =>
+    request<PackageLookup>("GET", `/plant/packages/${encodeURIComponent(code)}`),
+  quotePoints: (materialType: string, weightKg: number) =>
+    request<PointsQuote>(
+      "GET",
+      `/plant/quote?material_type=${encodeURIComponent(materialType)}&weight_kg=${weightKg}`,
+    ),
+  validatePackage: (code: string, payload: PackageValidationPayload) =>
+    request<PackageValidationResult>(
+      "POST",
+      `/plant/packages/${encodeURIComponent(code)}/validate`,
+      payload,
+    ),
+  myWallet: () => request<Wallet>("GET", "/rewards/wallet"),
+  citizenWallet: (citizenId: number) => request<Wallet>("GET", `/rewards/wallet/${citizenId}`),
 };

@@ -28,7 +28,9 @@ export function clearSession(): void {
 }
 
 export function homeFor(role: Role): string {
-  return role === "ADMIN" ? "admin.html" : "map.html";
+  if (role === "ADMIN") return "admin.html";
+  if (role === "OPERARIO") return "plant.html"; // Integrante 2
+  return "map.html";
 }
 
 /** Señal interna: detiene la carga del módulo mientras el navegador redirige. */

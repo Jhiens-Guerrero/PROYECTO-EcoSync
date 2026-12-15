@@ -51,9 +51,9 @@ interface NavLink {
 const LINKS: NavLink[] = [
   { href: "map.html", label: "Mapa", roles: "ALL" },
   { href: "dropandgo.html", label: "Drop & Go", roles: ["CIUDADANO"] },
+  { href: "wallet.html", label: "Mi billetera", roles: ["CIUDADANO"] }, // Integrante 2
   { href: "reports.html", label: "Denunciar", roles: ["CIUDADANO"] },
-  { href: "admin.html", label: "Gobernanza", roles: ["ADMIN"] },
-  { href: "reports.html", label: "Denunciar", roles: ["CIUDADANO"] },
+  { href: "plant.html", label: "Validación", roles: ["OPERARIO", "ADMIN"] }, // Integrante 2
   { href: "admin.html", label: "Gobernanza", roles: ["ADMIN"] },
 ];
 
