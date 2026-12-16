@@ -53,6 +53,9 @@ const LINKS: NavLink[] = [
   { href: "dropandgo.html", label: "Drop & Go", roles: ["CIUDADANO"] },
   { href: "wallet.html", label: "Mi billetera", roles: ["CIUDADANO"] }, // Integrante 2
   { href: "reports.html", label: "Denunciar", roles: ["CIUDADANO"] },
+  { href: "route.html", label: "Mi ruta", roles: ["CONDUCTOR"] }, // Integrante 1
+  { href: "monitor.html", label: "Monitoreo", roles: ["ADMIN", "COORDINADOR", "SUPERVISOR"] }, // Integrante 1
+  { href: "containers.html", label: "Contenedores", roles: ["ADMIN", "COORDINADOR"] }, // Integrante 1
   { href: "plant.html", label: "Validación", roles: ["OPERARIO", "ADMIN"] }, // Integrante 2
   { href: "admin.html", label: "Gobernanza", roles: ["ADMIN"] },
 ];

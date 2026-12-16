@@ -2,9 +2,12 @@ import { clearSession, getSession } from "./auth";
 import { API_URL } from "./config";
 import type {
   Container,
+  ContainerInput,
   DropAndGoRequest,
+  GoogleAuthorizeResponse,
   LoginResponse,
   Multiplier,
+  MessageResponse,
   PackageLookup,
   PackageValidationPayload,
   PackageValidationResult,
@@ -12,7 +15,11 @@ import type {
   PointsQuote,
   Policies,
   ReportFullResult,
+  RouteDetail,
+  RouteGeoJSON,
+  RouteSummary,
   Staff,
+  StopCompletedResult,
   Wallet,
 } from "./types";
 
@@ -73,6 +80,12 @@ export const api = {
     request<{ id: number }>("POST", "/auth/register", payload),
 
   containers: () => request<Container[]>("GET", "/containers/"),
+  createContainer: (payload: ContainerInput & { code: string }) =>
+    request<Container>("POST", "/containers/", payload),
+  updateContainer: (id: number, payload: ContainerInput) =>
+    request<Container>("PUT", `/containers/${id}`, payload),
+  deactivateContainer: (id: number) => request<void>("DELETE", `/containers/${id}`),
+  reactivateContainer: (id: number) => request<Container>("POST", `/containers/${id}/reactivate`),
   reportFull: (containerId: number) =>
     request<ReportFullResult>("POST", `/containers/${containerId}/report-full`),
 
@@ -115,17 +128,22 @@ export const api = {
   }) => request<Staff>("POST", "/governance/staff", payload),
   deactivateStaff: (id: number) => request<{ status: string }>("DELETE", `/governance/staff/${id}`),
 
-  // Módulo de enrutamiento
-  generateDailyRoute: () => request<any>("POST", "/routing/routes/daily"),
-  myRouteToday: () => request<any>("GET", "/routing/routes/me/today"),
-  activeRoutes: () => request<any[]>("GET", "/routing/routes/active"),
-  routeDetails: (routeId: number) => request<any>("GET", `/routing/routes/${routeId}`),
-  routeGeoJSON: (routeId: number) => request<any>("GET", `/routing/routes/${routeId}/geojson`),
+  // Módulo de enrutamiento (Integrante 1)
+  generateDailyRoute: () => request<RouteDetail>("POST", "/routing/routes/daily"),
+  myRouteToday: () => request<RouteDetail>("GET", "/routing/routes/me/today"),
+  activeRoutes: () => request<RouteSummary[]>("GET", "/routing/routes/active"),
+  routeDetails: (routeId: number) => request<RouteDetail>("GET", `/routing/routes/${routeId}`),
+  routeGeoJSON: (routeId: number) => request<RouteGeoJSON>("GET", `/routing/routes/${routeId}/geojson`),
   completeStop: (routeId: number, stopId: number) =>
-    request<any>("POST", `/routing/routes/${routeId}/stops/${stopId}/complete`),
+    request<StopCompletedResult>("POST", `/routing/routes/${routeId}/stops/${stopId}/complete`),
+  announceArrival: (sector: string) =>
+    request<MessageResponse>(
+      "POST",
+      `/drop-and-go/sectors/${encodeURIComponent(sector)}/announce-arrival`,
+    ),
 
   // Google OAuth (RF-001)
-  googleAuthorize: () => request<any>("GET", "/auth/google/authorize"),
+  googleAuthorize: () => request<GoogleAuthorizeResponse>("GET", "/auth/google/authorize"),
   googleCallback: (payload: { code: string; state: string }) =>
     request<LoginResponse>("POST", "/auth/google/callback", payload),
 

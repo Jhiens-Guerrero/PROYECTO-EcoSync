@@ -66,6 +66,21 @@ class ContainerService:
         container.status = "INACTIVO"
         self.repo.save(container)
 
+    def reactivate(self, container_id: int) -> Container:
+        """Devuelve a servicio un contenedor desactivado (RF-021).
+
+        El contador se pone a cero, como al vaciarlo en recolección. Los votos
+        ciudadanos anteriores se conservan: el historial no se borra.
+        """
+        container = self.repo.get(container_id)
+        if container is None:
+            raise NotFoundError("Contenedor no encontrado")
+        if container.status != "INACTIVO":
+            raise ConflictError("Solo se puede reactivar un contenedor inactivo")
+        container.status = "DISPONIBLE"
+        container.current_reports_count = 0
+        return self.repo.save(container)
+
 
 class ContainerThresholdService:
     """Registra reportes ciudadanos de "contenedor lleno" aplicando el umbral vigente.

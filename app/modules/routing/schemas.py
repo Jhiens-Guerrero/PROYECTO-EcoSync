@@ -50,6 +50,7 @@ class RouteSummaryResponse(BaseModel):
     pending_stops: int
     progress_percent: float
     total_distance_m: float
+    estimated_duration_min: float = 0.0
 
 
 class StopCompletedResponse(BaseModel):

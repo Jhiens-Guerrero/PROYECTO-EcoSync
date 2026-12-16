@@ -21,6 +21,7 @@ PROTECTED = [
     ("post", f"{C}/", NEW_CONTAINER, {"ADMIN", "COORDINADOR"}),
     ("put", f"{C}/1", UPDATE, {"ADMIN", "COORDINADOR"}),
     ("delete", f"{C}/1", None, {"ADMIN", "COORDINADOR"}),
+    ("post", f"{C}/1/reactivate", None, {"ADMIN", "COORDINADOR"}),
     ("get", f"{G}/policies", None, {"ADMIN"}),
     ("put", f"{G}/policies/parameters/K", PARAM, {"ADMIN"}),
     ("post", f"{G}/policies/multipliers", {"material_type": "X1", "points_per_kg": 1}, {"ADMIN"}),

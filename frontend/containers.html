@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EcoSystem: gestión de contenedores de acopio" />
+    <title>Contenedores · EcoSystem</title>
+  </head>
+  <body>
+    <nav id="navbar"></nav>
+    <main class="container py-4 vstack gap-4">
+      <header class="eco-card p-4 text-center">
+        <span class="eco-badge">Gestión geoespacial</span>
+        <h1 class="eco-title h2 mt-2">Contenedores de acopio</h1>
+        <p class="text-muted mb-0">
+          Da de alta, edita, desactiva o reactiva contenedores. Haz clic en el mapa para
+          tomar sus coordenadas. Solo se admiten puntos dentro del distrito del Rímac.
+        </p>
+      </header>
+
+      <section class="row g-4">
+        <div class="col-lg-5">
+          <form id="containerForm" class="eco-card p-4" novalidate>
+            <h2 id="formTitle" class="h5 border-bottom pb-2">Nuevo contenedor</h2>
+
+            <div class="mb-3">
+              <label for="code" class="form-label">Código</label>
+              <input id="code" class="form-control" type="text" maxlength="30" required />
+              <div class="form-text">Identificador único (máx. 30 caracteres). No se puede cambiar después.</div>
+            </div>
+            <div class="mb-3">
+              <label for="name" class="form-label">Nombre</label>
+              <input id="name" class="form-control" type="text" maxlength="120" required />
+            </div>
+            <div class="mb-3">
+              <label for="address" class="form-label">Dirección</label>
+              <input id="address" class="form-control" type="text" maxlength="200" required />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label for="latitude" class="form-label">Latitud</label>
+                <input id="latitude" class="form-control" type="number" step="any" min="-90" max="90" required />
+              </div>
+              <div class="col-6">
+                <label for="longitude" class="form-label">Longitud</label>
+                <input id="longitude" class="form-control" type="number" step="any" min="-180" max="180" required />
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="capacity" class="form-label">Capacidad (kg)</label>
+              <input id="capacity" class="form-control" type="number" step="any" min="1" value="150" required />
+            </div>
+
+            <div class="d-flex gap-2">
+              <button id="save" class="btn btn-eco" type="submit">Guardar</button>
+              <button id="cancel" class="btn btn-outline-secondary d-none" type="button">Cancelar edición</button>
+            </div>
+            <div id="message" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="eco-card p-3 h-100">
+            <div id="map" role="application" aria-label="Mapa de contenedores"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="eco-card p-4">
+        <h2 class="h5 border-bottom pb-2">Listado</h2>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Reportes</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/containers.ts"></script>
+  </body>
+</html>

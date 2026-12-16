@@ -118,6 +118,39 @@ export interface RouteSummary {
   progress_percent: number;
 }
 
+export interface RouteGeoJSON {
+  type: "FeatureCollection";
+  features: {
+    type: "Feature";
+    geometry: { type: string; coordinates: unknown };
+    properties: Record<string, unknown>;
+  }[];
+}
+
+export interface MessageResponse {
+  status: string;
+  message: string;
+}
+
+export interface StopCompletedResult extends MessageResponse {
+  route_status: string;
+  completed_stops: number;
+  pending_stops: number;
+}
+
+/** Datos de alta o edición de un contenedor (RF-021). */
+export interface ContainerInput {
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  capacity_kg: number;
+}
+
+export interface GoogleAuthorizeResponse {
+  authorization_url: string;
+  state: string;
+}
 
 /* ------------------------------- Integrante 2: planta y billetera */
 

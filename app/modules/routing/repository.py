@@ -42,8 +42,18 @@ class RouteRepository:
         )
         return self.db.scalar(stmt)
 
-    def get(self, route_id: int) -> CollectionRoute | None:
-        return self.db.get(CollectionRoute, route_id)
+    def get(self, route_id: int, *, for_update: bool = False) -> CollectionRoute | None:
+        if not for_update:
+            return self.db.get(CollectionRoute, route_id)
+        # populate_existing: refresca el objeto aunque ya estuviera en la sesión,
+        # para no leer un contador anterior al que escribió otra petición.
+        stmt = (
+            select(CollectionRoute)
+            .where(CollectionRoute.id == route_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return self.db.scalar(stmt)
 
     def stops_of(self, route_id: int) -> List[RouteStop]:
         stmt = (
@@ -53,10 +63,14 @@ class RouteRepository:
         )
         return list(self.db.scalars(stmt).all())
 
-    def get_stop(self, route_id: int, stop_id: int) -> RouteStop | None:
+    def get_stop(
+        self, route_id: int, stop_id: int, *, for_update: bool = False
+    ) -> RouteStop | None:
         stmt = select(RouteStop).where(
             RouteStop.id == stop_id, RouteStop.route_id == route_id
         )
+        if for_update:
+            stmt = stmt.with_for_update().execution_options(populate_existing=True)
         return self.db.scalar(stmt)
 
     def pending_stops(self, route_id: int) -> int:

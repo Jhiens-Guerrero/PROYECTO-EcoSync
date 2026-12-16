@@ -15,6 +15,7 @@ export default defineConfig({
         admin: page("admin"),
         monitor: page("monitor"),
         route: page("route"),
+        containers: page("containers"), // Integrante 1: gestión de contenedores (RF-021)
         plant: page("plant"), // Integrante 2
         wallet: page("wallet"), // Integrante 2
       },

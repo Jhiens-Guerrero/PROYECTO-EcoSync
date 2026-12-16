@@ -2,16 +2,18 @@ from pydantic import BaseModel, Field , ConfigDict
 
 
 class ContainerCreate(BaseModel):
+    # Mismas longitudes que las columnas (String(30), String(120), String(200)):
+    # un valor más largo debe responder 422, no fallar en la base de datos con 500.
     code: str = Field(
-        ..., examples=["CONT-RIMAC-01"]
+        ..., min_length=1, max_length=30, examples=["CONT-RIMAC-01"]
     )
 
     name: str = Field(
-        ..., examples=["Acopio Alameda de los Descalzos"]
+        ..., min_length=1, max_length=120, examples=["Acopio Alameda de los Descalzos"]
     )
 
     address: str = Field(
-        ..., examples=["Jr. Atahualpa cdra. 2, Rímac"]
+        ..., min_length=1, max_length=200, examples=["Jr. Atahualpa cdra. 2, Rímac"]
     )
 
     latitude: float = Field(

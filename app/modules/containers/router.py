@@ -92,6 +92,16 @@ def delete_container(container_id: int, service: ContainerService = Depends(get_
     service.deactivate(container_id)
 
 
+@router.post(
+    "/{container_id}/reactivate",
+    response_model=ContainerResponse,
+    dependencies=[Depends(require_roles(*MANAGERS))],
+)
+def reactivate_container(container_id: int, service: ContainerService = Depends(get_container_service)):
+    """RF-021: devuelve a servicio un contenedor desactivado (409 si no está inactivo)."""
+    return service.reactivate(container_id)
+
+
 @router.post("/{container_id}/report-full", status_code=status.HTTP_200_OK)
 def report_container_full(
     container_id: int,
