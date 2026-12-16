@@ -75,4 +75,4 @@ class GoogleAuthorizeOutput(BaseModel):
 class GoogleCallbackInput(BaseModel):
     """Código de autorización que Google devuelve en la redirección."""
 
-    code: str = Field(..., min_length=10, max_length=2048)
+    code: str = Field(..., min_length=4, max_length=2048)

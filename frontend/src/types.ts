@@ -151,3 +151,69 @@ export interface GoogleAuthorizeResponse {
   authorization_url: string;
   state: string;
 }
+
+/* ------------------------------- Integrante 2: planta y billetera */
+
+export interface PackageLookup {
+  package_code: string;
+  citizen_id: number;
+  citizen_name: string;
+  material_type_declared: string;
+  weight_range_declared: string;
+  container_code: string;
+  zone_sector: string;
+  status: string;
+  created_at: string;
+  available_materials: string[];
+  can_be_validated: boolean;
+}
+
+export interface PackageValidationPayload {
+  rejected: boolean;
+  weight_kg: number | null;
+  material_type: string | null;
+  rejection_reason: string | null;
+}
+
+export interface PackageValidationResult {
+  package_code: string;
+  citizen_id: number;
+  status: string;
+  weight_kg_real: number | null;
+  material_type_confirmed: string | null;
+  points_awarded: number;
+  co2_saved_kg: number;
+  new_balance: number;
+  rejection_reason: string | null;
+  processed_at: string;
+}
+
+export interface PointsQuote {
+  material_type: string;
+  weight_kg: number;
+  points: number;
+  co2_saved_kg: number;
+}
+
+export interface PointsTransaction {
+  id: number;
+  transaction_type: "ACREDITACION" | "CANJE";
+  points: number;
+  package_code: string | null;
+  material_type: string | null;
+  weight_kg: number | null;
+  co2_saved_kg: number | null;
+  description: string;
+  created_at: string;
+}
+
+export interface Wallet {
+  citizen_id: number;
+  full_name: string;
+  eco_points_balance: number;
+  total_credited: number;
+  total_redeemed: number;
+  total_weight_kg: number;
+  total_co2_saved_kg: number;
+  transactions: PointsTransaction[];
+}
