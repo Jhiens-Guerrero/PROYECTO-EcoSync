@@ -1,0 +1,25 @@
+# Proxy TLS del servidor (P-21). Copiar a /etc/caddy/Caddyfile (o usarlo como servicio Docker)
+# y reemplazar <DOMINIO> por el dominio real que apunta a la IP del servidor.
+# Caddy obtiene y renueva el certificado HTTPS automáticamente.
+#
+# Requisitos antes de arrancar:
+#   * PUBLIC_API_URL=https://<DOMINIO>/api/v1  (en .env, antes del build del frontend)
+#   * CORS_ORIGINS=https://<DOMINIO>
+#   * GOOGLE_REDIRECT_URI=https://<DOMINIO>/index.html (igual en Google Cloud Console)
+#   * FORWARDED_ALLOW_IPS = IP desde la que Caddy llega a la API (ver docs/DEPLOYMENT.md)
+
+<DOMINIO> {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
+}

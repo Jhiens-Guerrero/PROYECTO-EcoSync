@@ -210,4 +210,26 @@ generateButton.addEventListener("click", async () => {
 
 refreshButton.addEventListener("click", () => void loadRoute());
 
+/* Anuncio de llegada al sector (RF-012, emisión desde la ruta). */
+const sectorInput = byId<HTMLInputElement>("sector");
+const announceButton = byId<HTMLButtonElement>("announce");
+const announceMessage = byId<HTMLElement>("announceMessage");
+
+announceButton.addEventListener("click", async () => {
+  const sector = sectorInput.value.trim();
+  if (!sector) {
+    showAlert(announceMessage, "Indica el sector que vas a visitar.", "warning");
+    return;
+  }
+  setBusy(announceButton, true);
+  try {
+    const result = await api.announceArrival(sector);
+    showAlert(announceMessage, result.message);
+  } catch (error) {
+    showAlert(announceMessage, (error as Error).message, "danger");
+  } finally {
+    setBusy(announceButton, false);
+  }
+});
+
 void loadRoute();

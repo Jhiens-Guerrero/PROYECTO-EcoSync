@@ -28,11 +28,25 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Google OAuth (RF-001): vacías = botón oculto. La URI debe coincidir con Google Cloud Console.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/index.html}
+      # Motor de rutas (RF-009): sin API key se usa distancia haversine.
+      OPENROUTESERVICE_API_KEY: ${OPENROUTESERVICE_API_KEY:-}
+      MUNICIPAL_DEPOT_LAT: ${MUNICIPAL_DEPOT_LAT:--12.0298}
+      MUNICIPAL_DEPOT_LON: ${MUNICIPAL_DEPOT_LON:--77.0285}
+      DEFAULT_CONTAINER_REPORT_THRESHOLD: ${DEFAULT_CONTAINER_REPORT_THRESHOLD:-3}
+      TIMEZONE: ${TIMEZONE:-America/Lima}
+      # Gunicorn confía en X-Forwarded-For solo de estas IPs (P-34). Detrás de un proxy TLS,
+      # poner la IP del proxy o la red Docker desde la que llega; "*" solo si 8000 no es público.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "8000:8000"
+      # Solo local: el proxy TLS (Caddy) del propio servidor es quien publica la API.
+      - "127.0.0.1:8000:8000"
     restart: unless-stopped
 
   web:
@@ -44,7 +58,7 @@ services:
     depends_on:
       - api
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     restart: unless-stopped
 
 volumes:

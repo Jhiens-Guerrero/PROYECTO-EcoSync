@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "EcoSystem API"
     API_V1_STR: str = "/api/v1"
     ENVIRONMENT: str = "development"
+    # Zona horaria de negocio: la ruta "de hoy" se calcula en hora local (RF-009, P-11).
+    TIMEZONE: str = "America/Lima"
 
     DATABASE_URL: str = (
         "postgresql+psycopg2://ecosystem_user:change_me@localhost:5432/ecosystem_rimac_db"
@@ -41,6 +43,13 @@ class Settings(BaseSettings):
     RATE_LIMIT_ENABLED: bool = True
     LOGIN_RATE_LIMIT_CALLS: int = 5
     LOGIN_RATE_LIMIT_WINDOW_SECONDS: int = 60
+
+    # Inicio de sesión con Google (RF-001). Vacías = el botón de Google queda oculto (503).
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    # Debe ser la PÁGINA de login del frontend (Google redirige allí con GET) y coincidir
+    # carácter por carácter con la URI registrada en Google Cloud Console.
+    GOOGLE_REDIRECT_URI: str = "http://localhost:8080/index.html"
 
     @field_validator("SECRET_KEY")
     @classmethod

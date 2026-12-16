@@ -1,6 +1,7 @@
 """Casos de uso del motor de enrutamiento logístico (RF-009, RF-010, RF-011, RF-023)."""
 from datetime import date, datetime
 from typing import List
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
@@ -43,6 +44,17 @@ ROUTE_SUPERVISORS = (UserRole.ADMIN, UserRole.COORDINADOR, UserRole.SUPERVISOR)
 
 class NoFullContainersError(Exception):
     """No hay ningún contenedor lleno: no corresponde generar una ruta."""
+
+
+def service_day(now: datetime | None = None) -> date:
+    """Fecha de servicio según la zona horaria de negocio (P-11).
+
+    El contenedor corre en UTC; sin esta conversión, entre las 19:00 y las
+    23:59 de Lima la ruta de "hoy" se registraría con la fecha de mañana.
+    """
+    tz = ZoneInfo(get_settings().TIMEZONE)
+    current = now.astimezone(tz) if now is not None else datetime.now(tz)
+    return current.date()
 
 
 def build_distance_provider() -> IDistanceProvider:
@@ -108,7 +120,7 @@ class RoutingService:
         Si el conductor ya tiene ruta para esa fecha se devuelve la existente:
         regenerarla a media jornada borraría el progreso de recolección.
         """
-        day = service_date or date.today()
+        day = service_date or service_day()
 
         existing = self.repo.route_for(driver.id, day)
         if existing is not None:
@@ -181,7 +193,7 @@ class RoutingService:
         return self.repo.stops_of(route_id)
 
     def today_route(self, driver: CurrentUser) -> CollectionRoute:
-        route = self.repo.route_for(driver.id, date.today())
+        route = self.repo.route_for(driver.id, service_day())
         if route is None:
             raise NotFoundError("Todavía no has generado la ruta de hoy")
         return route
@@ -196,13 +208,16 @@ class RoutingService:
         servicio hace el único ``commit``, de modo que el cambio de la parada y
         el del contenedor se confirman o se revierten en bloque.
         """
-        route = self.repo.get(route_id)
+        # Orden fijo de bloqueos: primero la ruta y luego la parada. Así dos
+        # peticiones simultáneas (doble toque) se serializan: la segunda espera
+        # y ve la parada ya vaciada en lugar de contarla dos veces (P-11).
+        route = self.repo.get(route_id, for_update=True)
         if route is None:
             raise NotFoundError("Ruta no encontrada")
         if route.driver_id != driver.id:
             raise ForbiddenError("Esta ruta pertenece a otro conductor")
 
-        stop = self.repo.get_stop(route_id, stop_id)
+        stop = self.repo.get_stop(route_id, stop_id, for_update=True)
         if stop is None:
             raise NotFoundError("Parada no encontrada en esta ruta")
         if stop.status == STOP_DONE:
@@ -254,6 +269,7 @@ class RoutingService:
                     "pending_stops": pending,
                     "progress_percent": progress,
                     "total_distance_m": route.total_distance_m,
+                    "estimated_duration_min": route.estimated_duration_min,
                 }
             )
         return summaries
