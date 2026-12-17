@@ -82,6 +82,8 @@ export interface Staff {
   role: Role;
   zone_sector: string;
   is_active: boolean;
+  /** Turno y zona vigentes (Integrante 3, RF-022); null si no tiene. */
+  assignment?: StaffAssignment | null;
 }
 
 export interface RouteStop {
@@ -216,4 +218,30 @@ export interface Wallet {
   total_weight_kg: number;
   total_co2_saved_kg: number;
   transactions: PointsTransaction[];
+}
+
+/* ------------------------- Integrante 3: personal (RF-017, RF-022) */
+
+export type Shift = "MANANA" | "TARDE" | "NOCHE";
+
+export interface StaffAssignment {
+  shift: Shift;
+  zone_sector: string;
+  assigned_by_id: number | null;
+  updated_at: string;
+}
+
+export interface StaffCreatePayload {
+  full_name: string;
+  email: string;
+  password: string;
+  role: Role;
+  zone_sector: string;
+}
+
+export interface StaffUpdatePayload {
+  full_name: string;
+  email: string;
+  zone_sector: string;
+  is_active?: boolean;
 }

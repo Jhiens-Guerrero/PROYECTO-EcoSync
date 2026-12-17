@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EcoSystem: gestión del personal operativo, turnos y zonas" />
+    <title>Personal · EcoSystem</title>
+  </head>
+  <body>
+    <nav id="navbar"></nav>
+    <main class="container py-4 vstack gap-4">
+      <header class="eco-card p-4">
+        <span class="eco-badge">Gobernanza del personal</span>
+        <h1 class="eco-title h2 mt-2 mb-1">Personal operativo</h1>
+        <p id="scopeHint" class="text-muted mb-0">—</p>
+        <div id="message" aria-live="polite"></div>
+      </header>
+
+      <section class="eco-card p-4" aria-labelledby="createTitle">
+        <h2 id="createTitle" class="h5">Registrar personal</h2>
+        <form id="createForm" class="row g-2">
+          <div class="col-md-3">
+            <label for="cName" class="form-label small mb-0">Nombre completo</label>
+            <input id="cName" class="form-control" minlength="2" maxlength="120" required />
+          </div>
+          <div class="col-md-3">
+            <label for="cEmail" class="form-label small mb-0">Correo</label>
+            <input id="cEmail" type="email" class="form-control" required />
+          </div>
+          <div class="col-md-2">
+            <label for="cPassword" class="form-label small mb-0">Contraseña</label>
+            <input id="cPassword" type="password" class="form-control" minlength="8" autocomplete="new-password" required />
+          </div>
+          <div class="col-md-2">
+            <label for="cRole" class="form-label small mb-0">Rol</label>
+            <select id="cRole" class="form-select" required></select>
+          </div>
+          <div class="col-md-2">
+            <label for="cZone" class="form-label small mb-0">Sector</label>
+            <input id="cZone" class="form-control" value="Rímac Centro" maxlength="80" required />
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button id="createBtn" class="btn btn-eco" type="submit">Registrar</button>
+          </div>
+        </form>
+        <p class="text-muted small mb-0 mt-2">
+          La contraseña necesita 8 caracteres o más, con letras y números.
+        </p>
+      </section>
+
+      <section class="eco-card p-4" aria-labelledby="listTitle">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 id="listTitle" class="h5 mb-0">Personal a tu cargo</h2>
+          <button id="refresh" class="btn btn-dark btn-sm" type="button">Actualizar</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Sector</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Turno</th>
+                <th scope="col">Zona de turno</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="staffRows">
+              <tr><td colspan="8" class="text-center text-muted">Cargando…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="editPanel" class="eco-card p-4 d-none" aria-labelledby="editTitle">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h2 id="editTitle" class="h5 mb-0">Gestionar</h2>
+            <p id="editSubtitle" class="text-muted small mb-0"></p>
+          </div>
+          <button id="closeEdit" class="btn-close" type="button" aria-label="Cerrar"></button>
+        </div>
+        <div class="row g-4">
+          <form id="editForm" class="col-lg-5 vstack gap-2">
+            <h3 class="h6">Datos</h3>
+            <label for="eName" class="form-label small mb-0">Nombre completo</label>
+            <input id="eName" class="form-control" minlength="2" maxlength="120" required />
+            <label for="eEmail" class="form-label small mb-0">Correo</label>
+            <input id="eEmail" type="email" class="form-control" required />
+            <label for="eZone" class="form-label small mb-0">Sector</label>
+            <input id="eZone" class="form-control" maxlength="80" required />
+            <button id="editBtn" class="btn btn-dark" type="submit">Guardar cambios</button>
+          </form>
+          <form id="passwordForm" class="col-lg-3 vstack gap-2">
+            <h3 class="h6">Restablecer contraseña</h3>
+            <label for="pNew" class="form-label small mb-0">Nueva contraseña</label>
+            <input id="pNew" type="password" class="form-control" minlength="8" autocomplete="new-password" required />
+            <button id="passwordBtn" class="btn btn-outline-dark" type="submit">Restablecer</button>
+          </form>
+          <form id="assignForm" class="col-lg-4 vstack gap-2">
+            <h3 class="h6">Turno y zona</h3>
+            <p id="assignNotice" class="text-muted small mb-0 d-none">
+              Solo los conductores y operarios trabajan por turno.
+            </p>
+            <label for="aShift" class="form-label small mb-0">Turno</label>
+            <select id="aShift" class="form-select">
+              <option value="MANANA">Mañana</option>
+              <option value="TARDE">Tarde</option>
+              <option value="NOCHE">Noche</option>
+            </select>
+            <label for="aZone" class="form-label small mb-0">Zona</label>
+            <input id="aZone" class="form-control" maxlength="80" required />
+            <button id="assignBtn" class="btn btn-eco" type="submit">Asignar turno</button>
+          </form>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/staff.ts"></script>
+  </body>
+</html>

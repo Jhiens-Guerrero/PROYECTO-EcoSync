@@ -19,6 +19,9 @@ import type {
   RouteGeoJSON,
   RouteSummary,
   Staff,
+  StaffAssignment,
+  StaffCreatePayload,
+  StaffUpdatePayload,
   StopCompletedResult,
   Wallet,
 } from "./types";
@@ -119,13 +122,7 @@ export const api = {
       points_per_kg: points,
     }),
   staff: () => request<Staff[]>("GET", "/governance/staff"),
-  createStaff: (payload: {
-    full_name: string;
-    email: string;
-    password: string;
-    role: string;
-    zone_sector: string;
-  }) => request<Staff>("POST", "/governance/staff", payload),
+  createStaff: (payload: StaffCreatePayload) => request<Staff>("POST", "/governance/staff", payload),
   deactivateStaff: (id: number) => request<{ status: string }>("DELETE", `/governance/staff/${id}`),
 
   // Módulo de enrutamiento (Integrante 1)
@@ -163,4 +160,15 @@ export const api = {
     ),
   myWallet: () => request<Wallet>("GET", "/rewards/wallet"),
   citizenWallet: (citizenId: number) => request<Wallet>("GET", `/rewards/wallet/${citizenId}`),
+
+  /* ------------------------------- Integrante 3: personal (RF-017, RF-022) */
+  staffUpdate: (id: number, payload: StaffUpdatePayload) =>
+    request<Staff>("PUT", `/governance/staff/${id}`, payload),
+  staffResetPassword: (id: number, newPassword: string) =>
+    request<void>("PUT", `/governance/staff/${id}/password`, { new_password: newPassword }),
+  staffAssign: (id: number, shift: string, zoneSector: string) =>
+    request<StaffAssignment>("PUT", `/governance/staff/${id}/assignment`, {
+      shift,
+      zone_sector: zoneSector,
+    }),
 };
