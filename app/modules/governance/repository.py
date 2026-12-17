@@ -1,4 +1,4 @@
-from typing import List
+from typing import Iterable, List
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -7,11 +7,17 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import ConflictError
 from app.core.security import hash_password
 from app.modules.auth.models import STAFF_ROLES, User
-from app.modules.governance.models import MaterialPointMultiplier, SystemParameterPolicy
+from app.modules.governance.models import (
+    MaterialPointMultiplier,
+    StaffAssignment,
+    SystemParameterPolicy,
+)
 from app.modules.governance.schemas import (
     MultiplierCreateInput,
     ParameterUpdateInput,
+    StaffAssignmentInput,
     StaffCreateInput,
+    StaffUpdateInput,
 )
 
 
@@ -90,8 +96,10 @@ class StaffRepository:
         self.db.refresh(user)
         return user
 
-    def list_staff(self) -> List[User]:
-        stmt = select(User).where(User.role.in_([r.value for r in STAFF_ROLES])).order_by(User.id)
+    def list_staff(self, roles: Iterable[str] | None = None) -> List[User]:
+        """Personal operativo; ``roles`` acota el listado al alcance del gestor."""
+        allowed = [r.value for r in STAFF_ROLES] if roles is None else list(roles)
+        stmt = select(User).where(User.role.in_(allowed)).order_by(User.id)
         return list(self.db.scalars(stmt).all())
 
     def get_staff(self, user_id: int) -> User | None:
@@ -103,3 +111,56 @@ class StaffRepository:
     def deactivate(self, user: User) -> None:
         user.is_active = False
         self.db.commit()
+
+    # ------------------------------------------------ Integrante 3 — RF-017 / RF-022
+    def update(self, user: User, payload: StaffUpdateInput) -> User:
+        """Edita datos del trabajador. El rol no se toca (no está en el esquema)."""
+        user.full_name = payload.full_name
+        user.email = payload.email.lower()
+        user.zone_sector = payload.zone_sector
+        if payload.is_active is not None:
+            user.is_active = payload.is_active
+        try:
+            self.db.commit()
+        except IntegrityError:
+            self.db.rollback()
+            raise ConflictError("Correo electrónico ya registrado")
+        self.db.refresh(user)
+        return user
+
+    def reset_password(self, user: User, new_password: str) -> None:
+        user.password_hash = hash_password(new_password)
+        self.db.commit()
+
+    def assignment_of(self, user_id: int) -> StaffAssignment | None:
+        stmt = select(StaffAssignment).where(StaffAssignment.user_id == user_id)
+        return self.db.scalar(stmt)
+
+    def assignments_for(self, user_ids: Iterable[int]) -> dict[int, StaffAssignment]:
+        """Asignaciones de varios usuarios en UNA consulta (sin N+1)."""
+        ids = list(user_ids)
+        if not ids:
+            return {}
+        stmt = select(StaffAssignment).where(StaffAssignment.user_id.in_(ids))
+        return {a.user_id: a for a in self.db.scalars(stmt).all()}
+
+    def upsert_assignment(
+        self, user: User, payload: StaffAssignmentInput, assigned_by_id: int | None
+    ) -> StaffAssignment:
+        """Actualiza la asignación vigente o la crea (``user_id`` es UNIQUE)."""
+        assignment = self.assignment_of(user.id)
+        if assignment is None:
+            assignment = StaffAssignment(user_id=user.id)
+            self.db.add(assignment)
+        assignment.shift = payload.shift
+        assignment.zone_sector = payload.zone_sector
+        assignment.assigned_by_id = assigned_by_id
+        try:
+            self.db.commit()
+        except IntegrityError:
+            # Dos gestores crean a la vez la primera asignación del mismo
+            # trabajador: la restricción UNIQUE deja pasar solo a uno.
+            self.db.rollback()
+            raise ConflictError("La asignación se modificó al mismo tiempo; vuelve a intentarlo")
+        self.db.refresh(assignment)
+        return assignment
