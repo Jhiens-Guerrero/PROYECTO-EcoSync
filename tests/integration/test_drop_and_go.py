@@ -116,3 +116,27 @@ def test_failing_observer_rolls_back_whole_operation(client, anon, make_user):
     assert client.get(f"{C}/").json()[0]["status"] == "LLENO"  # el contador no se reinició
     with TestingSessionLocal() as db:
         assert db.query(DropAndGoRequest).one().status == "REGISTRADA"
+# ------------------------------------------------- colisión del código (P-12)
+GEN = "app.modules.drop_and_go.repository.generate_unique_eco_code"
+
+
+def test_code_collision_is_retried(client, anon, make_user, monkeypatch):
+    _container(client)
+    _, _, headers = make_user(UserRole.CIUDADANO)
+    first = _request(anon, headers).json()["package_code"]
+
+    codes = iter([first, "ECO-2026-ABCDEF0123"])  # repite, luego uno nuevo
+    monkeypatch.setattr(GEN, lambda: next(codes))
+
+    r = _request(anon, headers)
+    assert r.status_code == 201
+    assert r.json()["package_code"] == "ECO-2026-ABCDEF0123"
+
+
+def test_persistent_collision_is_409_not_500(client, anon, make_user, monkeypatch):
+    _container(client)
+    _, _, headers = make_user(UserRole.CIUDADANO)
+    first = _request(anon, headers).json()["package_code"]
+
+    monkeypatch.setattr(GEN, lambda: first)  # siempre repite
+    assert _request(anon, headers).status_code == 409
