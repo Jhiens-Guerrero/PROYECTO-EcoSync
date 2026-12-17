@@ -1,5 +1,5 @@
 """Casos de uso del procesamiento en planta (RF-014, RF-015, RF-016)."""
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
@@ -126,7 +126,8 @@ class PlantValidationService:
 
             package.points_awarded = result["points_awarded"]
             package.validated_by_id = operator.id
-            package.processed_at = datetime.utcnow()
+            # UTC sin zona horaria: la columna es DateTime "naive" (Sonar S6903).
+            package.processed_at = datetime.now(timezone.utc).replace(tzinfo=None)
 
             self.db.commit()
             self.db.refresh(package)
