@@ -54,6 +54,9 @@ PROTECTED = [
     ("get", f"{CAT}/me", None, {"CIUDADANO"}),
     ("post", f"{CAT}/rewards/1/redeem", None, {"CIUDADANO"}),
     ("get", f"{CAT}/redemptions/me", None, {"CIUDADANO"}),
+    # Integrante 3 — panel (RF-019). La bandeja (RF-012) admite a cualquier autenticado:
+    # no hay rol prohibido, así que se prueba solo con 401 en test_notifications.py.
+    ("get", "/api/v1/dashboard/metrics", None, {"ADMIN", "COORDINADOR", "SUPERVISOR"}),
     ("post", f"{C}/1/report-full", None,
      {"CIUDADANO", "ADMIN", "COORDINADOR", "SUPERVISOR", "OPERARIO", "CONDUCTOR"}),
 ]
