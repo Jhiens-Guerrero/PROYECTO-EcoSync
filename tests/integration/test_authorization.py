@@ -11,6 +11,7 @@ W = "/api/v1/waste-reports"
 NEW_CONTAINER = {"code": "X-1", "name": "n", "address": "a", "latitude": -12.0365, "longitude": -77.0241}
 UPDATE = {"name": "n", "address": "a", "latitude": -12.0365, "longitude": -77.0241, "capacity_kg": 10}
 STAFF = {"full_name": "Eva Ruiz", "email": "eva@eco.pe", "password": "Clave1234", "role": "SUPERVISOR"}
+STAFF_UPDATE = {"full_name": "Eva Ruiz", "email": "eva@eco.pe", "zone_sector": "Rímac Centro"}
 PARAM = {"param_value": 3, "description": "umbral de prueba"}
 DNG = {"container_code": "C-1", "material_type": "PLASTICO", "weight_range_declared": "5-10kg"}
 WASTE = {"description": "Desmonte", "photo_evidence_url": "/x.jpg", "address_reference": "Jr. X",
@@ -25,9 +26,14 @@ PROTECTED = [
     ("get", f"{G}/policies", None, {"ADMIN"}),
     ("put", f"{G}/policies/parameters/K", PARAM, {"ADMIN"}),
     ("post", f"{G}/policies/multipliers", {"material_type": "X1", "points_per_kg": 1}, {"ADMIN"}),
-    ("post", f"{G}/staff", STAFF, {"ADMIN"}),
-    ("get", f"{G}/staff", None, {"ADMIN"}),
-    ("delete", f"{G}/staff/1", None, {"ADMIN"}),
+    # Integrante 3 (RF-022): antes {"ADMIN"}; el SUPERVISOR gestiona su personal de campo.
+    # El alcance fino (qué roles ve/gestiona cada uno) se prueba en test_governance_staff.py.
+    ("post", f"{G}/staff", STAFF, {"ADMIN", "SUPERVISOR"}),
+    ("get", f"{G}/staff", None, {"ADMIN", "SUPERVISOR"}),
+    ("delete", f"{G}/staff/1", None, {"ADMIN", "SUPERVISOR"}),
+    ("put", f"{G}/staff/1", STAFF_UPDATE, {"ADMIN", "SUPERVISOR"}),
+    ("put", f"{G}/staff/1/password", {"new_password": "Nueva1234"}, {"ADMIN", "SUPERVISOR"}),
+    ("put", f"{G}/staff/1/assignment", {"shift": "TARDE", "zone_sector": "Rímac"}, {"ADMIN", "SUPERVISOR"}),
     ("post", f"{D}/containers/C-1/empty", None, {"ADMIN", "COORDINADOR", "OPERARIO", "CONDUCTOR"}),
     ("post", f"{D}/sectors/Rimac/announce-arrival", None, {"ADMIN", "COORDINADOR", "CONDUCTOR"}),
     ("post", f"{D}/requests", DNG, {"CIUDADANO"}),
