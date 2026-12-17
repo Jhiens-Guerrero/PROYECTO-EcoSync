@@ -149,12 +149,15 @@ class RewardsService:
     def refund(self, citizen_id: int, points: int, description: str) -> int:
         """Devuelve puntos al ciudadano cuando se anula un canje.
 
-        Existe para que la anulación **también** quede asentada en el libro:
-        subir el saldo sin escribir el movimiento dejaría el campo derivado y
-        el libro mayor contando cosas distintas.
+        Bloquea y comprueba al ciudadano ANTES de añadir el asiento, para que
+        no quede un movimiento pendiente en la sesión si el ciudadano no existe.
         """
         if points <= 0:
             raise ValidationDomainError("La devolución debe ser de al menos un punto")
+
+        citizen = self.repo.locked_citizen(citizen_id)
+        if citizen is None:
+            raise ValidationDomainError("Ciudadano no encontrado")
 
         self.repo.add(
             PointsTransaction(
@@ -165,7 +168,8 @@ class RewardsService:
                 description=description,
             )
         )
-        return self._apply_to_balance(citizen_id, points)
+        citizen.eco_points_balance += points
+        return citizen.eco_points_balance
 
     # ------------------------------------------------------------- RF-005
     def wallet(self, citizen_id: int) -> dict:

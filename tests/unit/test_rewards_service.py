@@ -236,3 +236,32 @@ def test_wallet_of_an_unknown_citizen_fails(svc):
     repo.citizen.return_value = None
     with pytest.raises(ValidationDomainError):
         service.wallet(99)
+
+# ------------------------------------------------------------------ refund
+def test_refund_adds_positive_redemption_and_raises_balance(svc):
+    service, repo = svc
+    user = citizen(balance=20)
+    repo.locked_citizen.return_value = user
+
+    assert service.refund(1, 30, "Anulación de canje") == 50
+    assert user.eco_points_balance == 50
+    entry = repo.add.call_args.args[0]
+    assert entry.transaction_type == REDEMPTION
+    assert entry.points == 30
+    assert entry.package_code is None
+
+
+@pytest.mark.parametrize("points", [0, -5])
+def test_refund_rejects_non_positive_points(svc, points):
+    service, repo = svc
+    with pytest.raises(ValidationDomainError):
+        service.refund(1, points, "Devolución inválida")
+    repo.add.assert_not_called()
+
+
+def test_refund_unknown_citizen_adds_nothing(svc):
+    service, repo = svc
+    repo.locked_citizen.return_value = None
+    with pytest.raises(ValidationDomainError):
+        service.refund(99, 10, "Devolución a nadie")
+    repo.add.assert_not_called()

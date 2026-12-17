@@ -109,7 +109,10 @@ class PlantValidationService:
                 package.weight_kg_real = None
             else:
                 # El validador del esquema garantiza que ambos vienen informados.
-                assert payload.weight_kg is not None and payload.material_type is not None
+                if payload.weight_kg is None or payload.material_type is None:
+                    raise ValidationDomainError(
+                        "Peso y material son obligatorios para aceptar el paquete"
+                    )
                 result = self.rewards.credit_package(
                     citizen_id=package.citizen_id,
                     package_code=package.package_code,
