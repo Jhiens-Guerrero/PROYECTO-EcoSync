@@ -4,11 +4,14 @@ import type {
   CitizenCatalog,
   Container,
   ContainerInput,
+  DashboardMetrics,
   DropAndGoRequest,
   GoogleAuthorizeResponse,
+  Inbox,
   LoginResponse,
   Multiplier,
   MessageResponse,
+  NotificationItem,
   PackageLookup,
   PackageValidationPayload,
   PackageValidationResult,
@@ -193,4 +196,11 @@ export const api = {
   myCatalog: () => request<CitizenCatalog>("GET", "/catalog/me"),
   redeem: (rewardId: number) => request<RedeemResult>("POST", `/catalog/rewards/${rewardId}/redeem`),
   myRedemptions: () => request<Redemption[]>("GET", "/catalog/redemptions/me"),
+
+  /* ------------------ Integrante 3: bandeja de alertas y panel (RF-012, RF-019) */
+  inbox: (unreadOnly = false) => request<Inbox>("GET", `/notifications/me?unread_only=${unreadOnly}`),
+  markRead: (id: number) => request<NotificationItem>("POST", `/notifications/me/${id}/read`),
+  markAllRead: () => request<{ updated: number }>("POST", "/notifications/me/read-all"),
+  dashboard: (periodDays = 30) =>
+    request<DashboardMetrics>("GET", `/dashboard/metrics?period_days=${periodDays}`),
 };

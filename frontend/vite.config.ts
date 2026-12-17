@@ -21,6 +21,7 @@ export default defineConfig({
         staff: page("staff"), // Integrante 3: personal (RF-017, RF-022)
         catalog: page("catalog"), // Integrante 3: catálogo y canje (RF-006)
         dashboard: page("dashboard"), // Integrante 3: panel, catálogo y canjes (RF-019, RF-020)
+        inbox: page("inbox"), // Integrante 3: bandeja de alertas (RF-012)
       },
     },
   },

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EcoSystem: bandeja de alertas del ciudadano" />
+    <title>Mis alertas · EcoSystem</title>
+  </head>
+  <body>
+    <nav id="navbar"></nav>
+    <main class="container py-4 vstack gap-4">
+      <header class="eco-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span class="eco-badge">Bandeja de alertas</span>
+            <h1 class="eco-title h2 mt-2 mb-0">Mis alertas</h1>
+            <p class="text-muted mb-0">Avisos del camión recolector cuando se acerca a tu sector.</p>
+          </div>
+          <div class="text-center">
+            <p class="text-muted small mb-0">Sin leer</p>
+            <p id="unread" class="eco-stat full mb-0">—</p>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <div class="form-check form-switch me-auto">
+            <input id="unreadOnly" class="form-check-input" type="checkbox" />
+            <label for="unreadOnly" class="form-check-label small">Mostrar solo no leídas</label>
+          </div>
+          <button id="refresh" class="btn btn-dark btn-sm" type="button">Actualizar</button>
+          <button id="markAll" class="btn btn-eco btn-sm" type="button">Marcar todas como leídas</button>
+        </div>
+        <div id="message" aria-live="polite"></div>
+      </header>
+
+      <section aria-label="Alertas">
+        <ul id="alerts" class="list-unstyled vstack gap-2 mb-0">
+          <li class="text-muted">Cargando…</li>
+        </ul>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/inbox.ts"></script>
+  </body>
+</html>

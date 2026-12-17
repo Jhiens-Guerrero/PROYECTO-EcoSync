@@ -1,17 +1,24 @@
 /**
  * Panel de control (Integrante 3).
  *
+ * * Métricas del sistema con refresco periódico cada 30 s (RF-019).
  * * Catálogo de recompensas: alta, edición y desactivación (RF-020).
  * * Canjes por entregar: entregar o anular con devolución de puntos (RF-020 / RF-006).
+ *
+ * "Tiempo real" = sondeo periódico (igual que monitor.ts), sin WebSockets. No se
+ * consulta mientras la pestaña está oculta (document.hidden) y se puede pausar.
+ * El SUPERVISOR solo ve las métricas; el backend responde 403 al resto igualmente.
  */
 import { api } from "../api";
 import { requireRole } from "../auth";
-import type { Redemption, Reward } from "../types";
+import type { DashboardMetrics, Redemption, Reward } from "../types";
 import { byId, el, formatDate, renderNavbar, setBusy, showAlert } from "../ui";
 
-requireRole("ADMIN", "COORDINADOR");
+const session = requireRole("ADMIN", "COORDINADOR", "SUPERVISOR");
 renderNavbar("dashboard.html");
 
+const REFRESH_MS = 30_000;
+const canManageCatalog = session.role === "ADMIN" || session.role === "COORDINADOR";
 const message = byId<HTMLElement>("message");
 
 function fail(error: unknown): void {
@@ -28,7 +35,7 @@ async function guarded(b: HTMLButtonElement, action: () => Promise<string>): Pro
   setBusy(b, true);
   try {
     showAlert(message, await action());
-    await Promise.all([loadRewards(), loadRedemptions()]);
+    await Promise.all([loadRewards(), loadRedemptions(), loadMetrics()]);
   } catch (error) {
     fail(error);
   } finally {
@@ -181,4 +188,82 @@ async function loadRedemptions(): Promise<void> {
 
 byId("refreshRedemptions").addEventListener("click", () => void loadRedemptions().catch(fail));
 
-void Promise.all([loadRewards(), loadRedemptions()]).catch(fail);
+/* --------------------------------------------------------------- métricas */
+const period = byId<HTMLSelectElement>("period");
+const realtime = byId<HTMLInputElement>("realtime");
+const refreshMetrics = byId<HTMLButtonElement>("refreshMetrics");
+let timer: number | undefined;
+
+const kg = (value: number): string => `${value.toLocaleString("es-PE", { maximumFractionDigits: 1 })} kg`;
+const setText = (id: string, value: string | number): void => {
+  byId(id).textContent = String(value);
+};
+
+function renderMetrics(m: DashboardMetrics): void {
+  setText("mContainers", m.containers.active);
+  setText("mContainersDetail", `${m.containers.available} disponibles · ${m.containers.full} llenos · ${m.containers.inactive} inactivos`);
+  setText("mRoutes", m.routes.active);
+  setText("mRoutesDetail", `${m.routes.completed_in_period} completadas · ${m.routes.stops_completed_in_period} paradas vaciadas`);
+  setText("mPackages", m.processing.packages_processed);
+  setText("mPackagesDetail", `${m.processing.packages_rejected} rechazados`);
+  setText("mWeight", kg(m.processing.total_weight_kg));
+  setText("mCo2", `${kg(m.processing.total_co2_saved_kg)} de CO₂ evitado`);
+  setText("mAwarded", m.points.points_awarded);
+  setText("mRedeemed", m.points.points_redeemed_net);
+  setText("mPending", m.points.redemptions_pending_delivery);
+  setText("mWaste", m.waste.pending_reports);
+  byId("materialRows").replaceChildren(
+    ...(m.materials.length
+      ? m.materials.map((mat) =>
+          el(
+            "tr",
+            {},
+            el("td", { text: mat.material_type }),
+            el("td", { className: "text-end", text: mat.weight_kg.toFixed(1) }),
+            el("td", { className: "text-end", text: String(mat.points) }),
+          ),
+        )
+      : [el("tr", {}, el("td", { className: "text-center text-muted", text: "Sin material validado en el periodo.", attrs: { colspan: "3" } }))]),
+  );
+  setText("metricsUpdated", `Actualizado a las ${new Date().toLocaleTimeString("es-PE")} · periodo de ${m.period_days} días`);
+}
+
+async function loadMetrics(): Promise<void> {
+  setBusy(refreshMetrics, true);
+  try {
+    renderMetrics(await api.dashboard(Number(period.value)));
+  } catch (error) {
+    fail(error);
+  } finally {
+    setBusy(refreshMetrics, false);
+  }
+}
+
+function applyRealtime(): void {
+  if (timer !== undefined) {
+    window.clearInterval(timer);
+    timer = undefined;
+  }
+  if (realtime.checked) {
+    timer = window.setInterval(() => {
+      if (!document.hidden) void loadMetrics(); // no se consulta con la pestaña oculta
+    }, REFRESH_MS);
+  }
+}
+
+realtime.addEventListener("change", applyRealtime);
+period.addEventListener("change", () => void loadMetrics());
+refreshMetrics.addEventListener("click", () => void loadMetrics());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && realtime.checked) void loadMetrics(); // al volver, datos frescos
+});
+
+/* ---------------------------------------------------------------- arranque */
+applyRealtime();
+void loadMetrics();
+if (canManageCatalog) {
+  void Promise.all([loadRewards(), loadRedemptions()]).catch(fail);
+} else {
+  byId("catalogSection").classList.add("d-none");
+  byId("redemptionSection").classList.add("d-none");
+}

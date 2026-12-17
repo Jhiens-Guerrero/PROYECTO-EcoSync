@@ -314,3 +314,41 @@ export interface RedeemResult {
   new_balance: number;
   message: string;
 }
+
+/* ------------------- Integrante 3: bandeja de alertas y panel (RF-012, RF-019) */
+
+export interface NotificationItem {
+  id: number;
+  title: string;
+  message: string;
+  channel: string;
+  created_at: string;
+  read_at: string | null;
+}
+
+export interface Inbox {
+  unread_count: number;
+  notifications: NotificationItem[];
+}
+
+export interface MaterialMetric {
+  material_type: string;
+  weight_kg: number;
+  points: number;
+}
+
+export interface DashboardMetrics {
+  period_days: number;
+  generated_at: string;
+  containers: { active: number; available: number; full: number; inactive: number };
+  routes: { active: number; completed_in_period: number; stops_completed_in_period: number };
+  processing: {
+    packages_processed: number;
+    packages_rejected: number;
+    total_weight_kg: number;
+    total_co2_saved_kg: number;
+  };
+  points: { points_awarded: number; points_redeemed_net: number; redemptions_pending_delivery: number };
+  waste: { pending_reports: number };
+  materials: MaterialMetric[];
+}

@@ -30,7 +30,8 @@ export function clearSession(): void {
 export function homeFor(role: Role): string {
   if (role === "ADMIN") return "admin.html";
   if (role === "CONDUCTOR") return "route.html"; // Integrante 1: ruta del día
-  if (role === "SUPERVISOR" || role === "COORDINADOR") return "monitor.html"; // Integrante 1: RF-023
+  if (role === "COORDINADOR") return "dashboard.html"; // Integrante 3: panel (RF-019)
+  if (role === "SUPERVISOR") return "monitor.html"; // Integrante 1: RF-023
   if (role === "OPERARIO") return "plant.html"; // Integrante 2
   return "map.html";
 }
