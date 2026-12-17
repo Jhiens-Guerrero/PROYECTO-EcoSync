@@ -7,6 +7,7 @@ C = "/api/v1/containers"
 G = "/api/v1/governance"
 D = "/api/v1/drop-and-go"
 W = "/api/v1/waste-reports"
+CAT = "/api/v1/catalog"
 
 NEW_CONTAINER = {"code": "X-1", "name": "n", "address": "a", "latitude": -12.0365, "longitude": -77.0241}
 UPDATE = {"name": "n", "address": "a", "latitude": -12.0365, "longitude": -77.0241, "capacity_kg": 10}
@@ -14,6 +15,8 @@ STAFF = {"full_name": "Eva Ruiz", "email": "eva@eco.pe", "password": "Clave1234"
 STAFF_UPDATE = {"full_name": "Eva Ruiz", "email": "eva@eco.pe", "zone_sector": "Rímac Centro"}
 PARAM = {"param_value": 3, "description": "umbral de prueba"}
 DNG = {"container_code": "C-1", "material_type": "PLASTICO", "weight_range_declared": "5-10kg"}
+REWARD = {"name": "Cupón", "category": "OTRO", "points_cost": 10}
+REWARD_UPDATE = {"category": "OTRO", "points_cost": 10}
 WASTE = {"description": "Desmonte", "photo_evidence_url": "/x.jpg", "address_reference": "Jr. X",
          "latitude": -12.03, "longitude": -77.03}
 
@@ -39,6 +42,18 @@ PROTECTED = [
     ("post", f"{D}/requests", DNG, {"CIUDADANO"}),
     ("post", f"{W}/", WASTE, {"CIUDADANO"}),
     ("get", f"{W}/pending", None, {"ADMIN", "COORDINADOR", "SUPERVISOR"}),
+    # Integrante 3 — catálogo (RF-020): gestión ADMIN + COORDINADOR
+    ("get", f"{CAT}/rewards", None, {"ADMIN", "COORDINADOR"}),
+    ("post", f"{CAT}/rewards", REWARD, {"ADMIN", "COORDINADOR"}),
+    ("put", f"{CAT}/rewards/1", REWARD_UPDATE, {"ADMIN", "COORDINADOR"}),
+    ("delete", f"{CAT}/rewards/1", None, {"ADMIN", "COORDINADOR"}),
+    ("get", f"{CAT}/redemptions", None, {"ADMIN", "COORDINADOR"}),
+    ("post", f"{CAT}/redemptions/1/deliver", None, {"ADMIN", "COORDINADOR"}),
+    ("post", f"{CAT}/redemptions/1/cancel", None, {"ADMIN", "COORDINADOR"}),
+    # Integrante 3 — canje (RF-006): solo el ciudadano, identificado por el token
+    ("get", f"{CAT}/me", None, {"CIUDADANO"}),
+    ("post", f"{CAT}/rewards/1/redeem", None, {"CIUDADANO"}),
+    ("get", f"{CAT}/redemptions/me", None, {"CIUDADANO"}),
     ("post", f"{C}/1/report-full", None,
      {"CIUDADANO", "ADMIN", "COORDINADOR", "SUPERVISOR", "OPERARIO", "CONDUCTOR"}),
 ]
