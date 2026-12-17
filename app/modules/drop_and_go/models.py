@@ -5,7 +5,7 @@ columnas de trazabilidad del procesamiento en planta (RF-014, RF-015, RF-016) y
 las constantes de estado. No se eliminó ni se renombró ninguna columna
 existente, de modo que el código que ya usaba este modelo sigue funcionando.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 import secrets
 
 from sqlalchemy import DateTime, Float, Integer, String
@@ -24,7 +24,9 @@ CLOSED_STATUSES = (STATUS_PROCESSED, STATUS_REJECTED)
 
 
 def generate_unique_eco_code() -> str:
-    return f"ECO-2026-{secrets.token_hex(2).upper()}"
+    # ECO-AAAA-XXXXXXXXXX: 10 hexadecimales = 16^10 ≈ 1,1 billones de valores.
+    # Longitud 19 ≤ String(25) de la columna. El año es el actual (UTC).
+    return f"ECO-{datetime.now(timezone.utc):%Y}-{secrets.token_hex(5).upper()}"
 
 
 class DropAndGoRequest(Base):
