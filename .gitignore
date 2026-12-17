@@ -11,3 +11,5 @@ htmlcov/
 node_modules/
 frontend/dist/
 .env.example
+coverage.xml
+.scannerwork/

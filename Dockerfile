@@ -13,7 +13,6 @@ COPY --from=builder /install /usr/local
 COPY app ./app
 COPY scripts ./scripts
 COPY data ./data
-COPY tests ./tests
 USER ecosystem
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=20s \
