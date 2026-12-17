@@ -59,6 +59,8 @@ const LINKS: NavLink[] = [
   { href: "plant.html", label: "Validación", roles: ["OPERARIO", "ADMIN"] }, // Integrante 2
   { href: "admin.html", label: "Gobernanza", roles: ["ADMIN"] },
   { href: "staff.html", label: "Personal", roles: ["ADMIN", "SUPERVISOR"] }, // Integrante 3
+  { href: "catalog.html", label: "Catálogo", roles: ["CIUDADANO"] }, // Integrante 3
+  { href: "dashboard.html", label: "Panel", roles: ["ADMIN", "COORDINADOR"] }, // Integrante 3
 ];
 
 /** Barra de navegación Bootstrap según el rol de la sesión. */

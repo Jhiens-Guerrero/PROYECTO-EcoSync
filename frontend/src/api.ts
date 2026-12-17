@@ -1,6 +1,7 @@
 import { clearSession, getSession } from "./auth";
 import { API_URL } from "./config";
 import type {
+  CitizenCatalog,
   Container,
   ContainerInput,
   DropAndGoRequest,
@@ -14,7 +15,13 @@ import type {
   Parameter,
   PointsQuote,
   Policies,
+  RedeemResult,
+  Redemption,
+  RedemptionStatus,
   ReportFullResult,
+  Reward,
+  RewardCreatePayload,
+  RewardUpdatePayload,
   RouteDetail,
   RouteGeoJSON,
   RouteSummary,
@@ -171,4 +178,19 @@ export const api = {
       shift,
       zone_sector: zoneSector,
     }),
+
+  /* --------------------------- Integrante 3: catálogo y canje (RF-020, RF-006) */
+  rewardsAdmin: (includeInactive = true) =>
+    request<Reward[]>("GET", `/catalog/rewards?include_inactive=${includeInactive}`),
+  createReward: (payload: RewardCreatePayload) => request<Reward>("POST", "/catalog/rewards", payload),
+  updateReward: (id: number, payload: RewardUpdatePayload) =>
+    request<Reward>("PUT", `/catalog/rewards/${id}`, payload),
+  deactivateReward: (id: number) => request<void>("DELETE", `/catalog/rewards/${id}`),
+  redemptions: (status?: RedemptionStatus) =>
+    request<Redemption[]>("GET", status ? `/catalog/redemptions?status=${status}` : "/catalog/redemptions"),
+  deliverRedemption: (id: number) => request<Redemption>("POST", `/catalog/redemptions/${id}/deliver`),
+  cancelRedemption: (id: number) => request<Redemption>("POST", `/catalog/redemptions/${id}/cancel`),
+  myCatalog: () => request<CitizenCatalog>("GET", "/catalog/me"),
+  redeem: (rewardId: number) => request<RedeemResult>("POST", `/catalog/rewards/${rewardId}/redeem`),
+  myRedemptions: () => request<Redemption[]>("GET", "/catalog/redemptions/me"),
 };

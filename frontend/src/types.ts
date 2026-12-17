@@ -245,3 +245,72 @@ export interface StaffUpdatePayload {
   zone_sector: string;
   is_active?: boolean;
 }
+
+/* ---------------------- Integrante 3: catálogo y canje (RF-020, RF-006) */
+
+export type RedemptionStatus = "SOLICITADO" | "ENTREGADO" | "ANULADO";
+
+export interface Reward {
+  id: number;
+  name: string;
+  description: string;
+  category: string;
+  points_cost: number;
+  /** null = stock ilimitado. */
+  stock: number | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RewardCreatePayload {
+  name: string;
+  description: string;
+  category: string;
+  points_cost: number;
+  stock: number | null;
+}
+
+export interface RewardUpdatePayload {
+  description: string;
+  category: string;
+  points_cost: number;
+  stock: number | null;
+  is_active: boolean;
+}
+
+export interface CitizenRewardItem {
+  id: number;
+  name: string;
+  description: string;
+  category: string;
+  points_cost: number;
+  stock: number | null;
+  affordable: boolean;
+  available: boolean;
+}
+
+export interface CitizenCatalog {
+  eco_points_balance: number;
+  rewards: CitizenRewardItem[];
+}
+
+export interface Redemption {
+  id: number;
+  citizen_id: number;
+  citizen_name: string | null;
+  reward_id: number;
+  reward_name: string;
+  points_spent: number;
+  status: RedemptionStatus;
+  created_at: string;
+  delivered_at: string | null;
+  cancelled_at: string | null;
+  handled_by_id: number | null;
+}
+
+export interface RedeemResult {
+  redemption: Redemption;
+  new_balance: number;
+  message: string;
+}

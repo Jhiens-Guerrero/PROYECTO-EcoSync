@@ -19,6 +19,8 @@ export default defineConfig({
         plant: page("plant"), // Integrante 2
         wallet: page("wallet"), // Integrante 2
         staff: page("staff"), // Integrante 3: personal (RF-017, RF-022)
+        catalog: page("catalog"), // Integrante 3: catálogo y canje (RF-006)
+        dashboard: page("dashboard"), // Integrante 3: panel, catálogo y canjes (RF-019, RF-020)
       },
     },
   },
