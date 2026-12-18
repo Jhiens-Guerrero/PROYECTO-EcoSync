@@ -2,7 +2,7 @@
 
 1) SUPERVISOR: crea CONDUCTOR, asigna turno TARDE, intenta crear COORDINADOR
 [OK] crear CONDUCTOR 201
-[OK] asignar turno {'shift': 'TARDE', 'zone_sector': 'Rímac Centro', 'assigned_by_id': 2, 'updated_at': '2026-12-17T16:08:09.007603'}
+[OK] asignar turno {'shift': 'TARDE', 'zone_sector': 'Rímac Centro', 'assigned_by_id': 2, 'updated_at': '2026-12-18T02:58:06.284023'}
 [OK] se ve en la tabla con turno
 [OK] crear COORDINADOR → 403 {'detail': 'Tu rol no puede registrar personal con rol COORDINADOR'}
 
@@ -37,4 +37,4 @@
 [OK] canje neto 0 tras anular
 [OK] CONDUCTOR en el panel → 403
 
-Métricas finales: {'period_days': 30, 'generated_at': '2026-12-17T16:08:11.740799', 'containers': {'active': 1, 'available': 1, 'full': 0, 'inactive': 0}, 'routes': {'active': 0, 'completed_in_period': 0, 'stops_completed_in_period': 0}, 'processing': {'packages_processed': 2, 'packages_rejected': 0, 'total_weight_kg': 26.5, 'total_co2_saved_kg': 40.05}, 'points': {'points_awarded': 140, 'points_redeemed_net': 0, 'redemptions_pending_delivery': 0}, 'waste': {'pending_reports': 0}, 'materials': [{'material_type': 'PLASTICO', 'weight_kg': 24.0, 'points': 120}, {'material_type': 'METAL', 'weight_kg': 2.5, 'points': 20}]}
+Métricas finales: {'period_days': 30, 'generated_at': '2026-12-18T02:58:09.333314', 'containers': {'active': 1, 'available': 1, 'full': 0, 'inactive': 0}, 'routes': {'active': 0, 'completed_in_period': 0, 'stops_completed_in_period': 0}, 'processing': {'packages_processed': 2, 'packages_rejected': 0, 'total_weight_kg': 26.5, 'total_co2_saved_kg': 40.05}, 'points': {'points_awarded': 140, 'points_redeemed_net': 0, 'redemptions_pending_delivery': 0}, 'waste': {'pending_reports': 0}, 'materials': [{'material_type': 'PLASTICO', 'weight_kg': 24.0, 'points': 120}, {'material_type': 'METAL', 'weight_kg': 2.5, 'points': 20}]}
