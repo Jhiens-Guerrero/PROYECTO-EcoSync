@@ -1,10 +1,15 @@
 """Entidades del catálogo de recompensas y de los canjes (RF-020, RF-006)."""
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+
+
+def _utc_now() -> datetime:
+    """UTC sin zona horaria: las columnas son DateTime "naive" (Sonar S6903)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 # Ciclo de vida de un canje.
 REDEMPTION_REQUESTED = "SOLICITADO"
@@ -30,9 +35,9 @@ class Reward(Base):
     # NULL = stock ilimitado.
     stock: Mapped[int | None] = mapped_column(Integer, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utc_now, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
+        DateTime, default=_utc_now, onupdate=_utc_now, nullable=False
     )
 
     __table_args__ = (
@@ -64,7 +69,7 @@ class Redemption(Base):
     status: Mapped[str] = mapped_column(
         String(20), default=REDEMPTION_REQUESTED, index=True, nullable=False
     )
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utc_now, nullable=False)
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     handled_by_id: Mapped[int | None] = mapped_column(Integer, nullable=True)

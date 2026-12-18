@@ -16,7 +16,7 @@ Cada caso de uso hace un único ``commit`` al final, o ``rollback`` si algo
 falla: el saldo, el asiento del libro, el stock y el canje quedan siempre de
 acuerdo entre sí.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -180,7 +180,7 @@ class CatalogService:
         redemption = self._locked_requested(redemption_id)
         try:
             redemption.status = REDEMPTION_DELIVERED
-            redemption.delivered_at = datetime.utcnow()
+            redemption.delivered_at = datetime.now(timezone.utc).replace(tzinfo=None)
             redemption.handled_by_id = manager.id
             self.db.commit()
             self.db.refresh(redemption)
@@ -203,7 +203,7 @@ class CatalogService:
             if reward is not None and reward.stock is not None:
                 reward.stock += 1
             redemption.status = REDEMPTION_CANCELLED
-            redemption.cancelled_at = datetime.utcnow()
+            redemption.cancelled_at = datetime.now(timezone.utc).replace(tzinfo=None)
             redemption.handled_by_id = manager.id
             self.db.commit()
             self.db.refresh(redemption)

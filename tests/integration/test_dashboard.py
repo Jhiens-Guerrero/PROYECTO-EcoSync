@@ -1,5 +1,5 @@
 """Integrante 3 — Panel de control (RF-019): métricas que cruzan los módulos de los tres integrantes."""
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -68,7 +68,7 @@ def test_dashboard_counts_across_modules(client, make_user):
     full_id = _container(client, "D-LLENO")
     inactive_id = _container(client, "D-INAC")
     client.delete(f"{C}/{inactive_id}")
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
     with TestingSessionLocal() as db:
         db.get(Container, full_id).status = "LLENO"
         # Rutas (Integrante 1): una completada con una parada vaciada, otra en curso.
@@ -118,7 +118,7 @@ def test_period_filter_excludes_old_rows(client, make_user):
         RewardsService(PointsRepository(db)).credit_package(citizen_id, "ECO-OLD-0001", "PLASTICO", 4)
         db.flush()
         tx = db.query(PointsTransaction).one()
-        tx.created_at = datetime.utcnow() - timedelta(days=40)
+        tx.created_at = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=40)
         db.commit()
     assert client.get(M, params={"period_days": 30}).json()["points"]["points_awarded"] == 0
     assert client.get(M, params={"period_days": 60}).json()["points"]["points_awarded"] == 20

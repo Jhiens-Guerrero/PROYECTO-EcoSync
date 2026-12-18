@@ -1,5 +1,5 @@
 """Caso de uso del panel de control (RF-019)."""
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
 
@@ -22,7 +22,7 @@ class DashboardService:
             raise ValidationDomainError(
                 f"period_days debe estar entre {MIN_PERIOD_DAYS} y {MAX_PERIOD_DAYS}"
             )
-        generated_at = now or datetime.utcnow()
+        generated_at = now or datetime.now(timezone.utc).replace(tzinfo=None)
         since = generated_at - timedelta(days=period_days)
 
         containers = self.repo.container_counts()

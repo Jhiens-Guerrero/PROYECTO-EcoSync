@@ -1,9 +1,14 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+
+
+def _utc_now() -> datetime:
+    """UTC sin zona horaria: las columnas son DateTime "naive" (Sonar S6903)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class SystemParameterPolicy(Base):
@@ -53,5 +58,5 @@ class StaffAssignment(Base):
     zone_sector: Mapped[str] = mapped_column(String(80), nullable=False)
     assigned_by_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
+        DateTime, default=_utc_now, onupdate=_utc_now, nullable=False
     )

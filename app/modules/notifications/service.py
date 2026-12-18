@@ -1,5 +1,5 @@
 """Casos de uso de la bandeja de alertas (RF-012)."""
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
@@ -24,12 +24,12 @@ class NotificationService:
         if alert is None:
             raise NotFoundError("Alerta no encontrada")
         if alert.read_at is None:  # idempotente: la primera lectura no se sobrescribe
-            alert.read_at = datetime.utcnow()
+            alert.read_at = datetime.now(timezone.utc).replace(tzinfo=None)
             self.db.commit()
             self.db.refresh(alert)
         return alert
 
     def mark_all_read(self, user: CurrentUser) -> dict:
-        updated = self.repo.mark_all_read(user.id, datetime.utcnow())
+        updated = self.repo.mark_all_read(user.id, datetime.now(timezone.utc).replace(tzinfo=None))
         self.db.commit()
         return {"updated": updated}
