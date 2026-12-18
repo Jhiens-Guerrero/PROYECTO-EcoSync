@@ -1,0 +1,8 @@
+app/modules/catalog/repository.py          39      2    95%   23, 62
+app/modules/catalog/service.py            133      6    95%   91-93, 187-189
+app/modules/governance/repository.py      106      4    96%   143, 160-164
+app/modules/governance/schemas.py          89      1    99%   108
+app/modules/governance/seed.py             32      5    84%   69-74
+TOTAL                                    2698     74    97%
+Required test coverage of 80% reached. Total coverage: 97.26%
+528 passed, 1 warning in 104.82s (0:01:44)

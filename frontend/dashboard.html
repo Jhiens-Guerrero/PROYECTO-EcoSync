@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EcoSystem: panel de control, catálogo de recompensas y canjes por entregar" />
+    <title>Panel de control · EcoSystem</title>
+  </head>
+  <body>
+    <nav id="navbar"></nav>
+    <main class="container py-4 vstack gap-4">
+      <header class="eco-card p-4">
+        <span class="eco-badge">Coordinación</span>
+        <h1 class="eco-title h2 mt-2 mb-0">Panel de control</h1>
+        <p class="text-muted mb-0">Indicadores del sistema, catálogo de recompensas y canjes pendientes de entrega.</p>
+        <div id="message" aria-live="polite"></div>
+      </header>
+
+      <section class="eco-card p-4" aria-labelledby="metricsTitle">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 id="metricsTitle" class="h5 mb-0">Métricas</h2>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <label for="period" class="small text-muted mb-0">Periodo</label>
+            <select id="period" class="form-select form-select-sm w-auto">
+              <option value="1">Último día</option>
+              <option value="7">Últimos 7 días</option>
+              <option value="30" selected>Últimos 30 días</option>
+              <option value="90">Últimos 90 días</option>
+              <option value="365">Último año</option>
+            </select>
+            <div class="form-check form-switch mb-0">
+              <input id="realtime" class="form-check-input" type="checkbox" checked />
+              <label for="realtime" class="form-check-label small">Tiempo real (cada 30 s)</label>
+            </div>
+            <button id="refreshMetrics" class="btn btn-dark btn-sm" type="button">Actualizar</button>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-6 col-lg-3"><div class="border rounded-3 p-3 text-center h-100">
+            <p class="text-muted small mb-0">Contenedores activos</p>
+            <p id="mContainers" class="eco-stat mb-0">—</p>
+            <p id="mContainersDetail" class="small text-muted mb-0">—</p>
+          </div></div>
+          <div class="col-6 col-lg-3"><div class="border rounded-3 p-3 text-center h-100">
+            <p class="text-muted small mb-0">Rutas en curso</p>
+            <p id="mRoutes" class="eco-stat mb-0">—</p>
+            <p id="mRoutesDetail" class="small text-muted mb-0">—</p>
+          </div></div>
+          <div class="col-6 col-lg-3"><div class="border rounded-3 p-3 text-center h-100">
+            <p class="text-muted small mb-0">Paquetes procesados</p>
+            <p id="mPackages" class="eco-stat ok mb-0">—</p>
+            <p id="mPackagesDetail" class="small text-muted mb-0">—</p>
+          </div></div>
+          <div class="col-6 col-lg-3"><div class="border rounded-3 p-3 text-center h-100">
+            <p class="text-muted small mb-0">Material reciclado</p>
+            <p id="mWeight" class="eco-stat ok mb-0">—</p>
+            <p id="mCo2" class="small text-muted mb-0">—</p>
+          </div></div>
+          <div class="col-6 col-lg-3"><div class="border rounded-3 p-3 text-center h-100">
+            <p class="text-muted small mb-0">Puntos otorgados</p>
+            <p id="mAwarded" class="eco-stat mb-0">—</p>
+          </div></div>
+          <div class="col-6 col-lg-3"><div class="border rounded-3 p-3 text-center h-100">
+            <p class="text-muted small mb-0">Puntos canjeados (netos)</p>
+            <p id="mRedeemed" class="eco-stat mb-0">—</p>
+          </div></div>
+          <div class="col-6 col-lg-3"><div class="border rounded-3 p-3 text-center h-100">
+            <p class="text-muted small mb-0">Canjes por entregar</p>
+            <p id="mPending" class="eco-stat full mb-0">—</p>
+          </div></div>
+          <div class="col-6 col-lg-3"><div class="border rounded-3 p-3 text-center h-100">
+            <p class="text-muted small mb-0">Denuncias pendientes</p>
+            <p id="mWaste" class="eco-stat full mb-0">—</p>
+          </div></div>
+        </div>
+        <h3 class="h6 mt-4">Material por tipo</h3>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Material</th>
+                <th scope="col" class="text-end">Peso (kg)</th>
+                <th scope="col" class="text-end">Puntos</th>
+              </tr>
+            </thead>
+            <tbody id="materialRows"></tbody>
+          </table>
+        </div>
+        <p id="metricsUpdated" class="text-muted small mt-2 mb-0">—</p>
+      </section>
+
+      <section id="catalogSection" class="eco-card p-4" aria-labelledby="catalogTitle">
+        <h2 id="catalogTitle" class="h5">Catálogo de recompensas</h2>
+        <form id="rewardForm" class="row g-2 mb-3">
+          <input id="rId" type="hidden" />
+          <div class="col-md-4">
+            <label for="rName" class="form-label small mb-0">Nombre</label>
+            <input id="rName" class="form-control" minlength="2" maxlength="120" required />
+          </div>
+          <div class="col-md-3">
+            <label for="rCategory" class="form-label small mb-0">Categoría</label>
+            <input id="rCategory" class="form-control" list="categorySuggestions" minlength="2" maxlength="40" required />
+            <datalist id="categorySuggestions">
+              <option value="DESCUENTO_ARBITRIOS"></option>
+              <option value="CUPON_COMERCIO"></option>
+              <option value="TRANSFERENCIA"></option>
+              <option value="OTRO"></option>
+            </datalist>
+          </div>
+          <div class="col-md-2">
+            <label for="rCost" class="form-label small mb-0">Puntos</label>
+            <input id="rCost" type="number" min="1" max="100000" class="form-control" required />
+          </div>
+          <div class="col-md-3">
+            <label for="rStock" class="form-label small mb-0">Stock (vacío = sin límite)</label>
+            <input id="rStock" type="number" min="0" class="form-control" />
+          </div>
+          <div class="col-md-9">
+            <label for="rDescription" class="form-label small mb-0">Descripción</label>
+            <input id="rDescription" class="form-control" maxlength="300" />
+          </div>
+          <div class="col-md-3 d-flex align-items-end gap-2">
+            <button id="rewardBtn" class="btn btn-eco flex-grow-1" type="submit">Publicar</button>
+            <button id="rewardCancel" class="btn btn-outline-secondary d-none" type="button">Cancelar</button>
+          </div>
+        </form>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Recompensa</th>
+                <th scope="col">Categoría</th>
+                <th scope="col" class="text-end">Puntos</th>
+                <th scope="col" class="text-end">Stock</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="rewardRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="redemptionSection" class="eco-card p-4" aria-labelledby="redemptionTitle">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 id="redemptionTitle" class="h5 mb-0">Canjes por entregar</h2>
+          <button id="refreshRedemptions" class="btn btn-dark btn-sm" type="button">Actualizar</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Canje</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Ciudadano</th>
+                <th scope="col">Recompensa</th>
+                <th scope="col" class="text-end">Puntos</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="redemptionRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/dashboard.ts"></script>
+  </body>
+</html>

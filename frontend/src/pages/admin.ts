@@ -1,6 +1,6 @@
 import { api } from "../api";
 import { requireRole } from "../auth";
-import type { Policies, Staff } from "../types";
+import type { Policies } from "../types";
 import { byId, el, renderNavbar, setBusy, showAlert } from "../ui";
 
 requireRole("ADMIN");
@@ -28,32 +28,10 @@ function renderPolicies(p: Policies): void {
   if (current) byId<HTMLInputElement>("threshold").value = String(current.param_value);
 }
 
-function renderStaff(list: Staff[]): void {
-  const rows = list.map((s) => {
-    const action = el("button", {
-      className: "btn btn-sm btn-outline-danger",
-      text: s.is_active ? "Desactivar" : "Inactivo",
-    });
-    action.disabled = !s.is_active;
-    action.addEventListener("click", async () => {
-      try {
-        await api.deactivateStaff(s.id);
-        showAlert(message, `Usuario ${s.email} desactivado.`);
-        await load();
-      } catch (error) {
-        showAlert(message, (error as Error).message, "danger");
-      }
-    });
-    return [text(s.full_name), text(s.email), text(s.role), text(s.is_active ? "Activo" : "Inactivo"), action];
-  });
-  byId("staffTable").replaceChildren(table(["Nombre", "Correo", "Rol", "Estado", ""], rows));
-}
-
 async function load(): Promise<void> {
   try {
-    const [policies, staff] = await Promise.all([api.policies(), api.staff()]);
-    renderPolicies(policies);
-    renderStaff(staff);
+    // La gestión del personal vive en staff.html (Integrante 3, RF-017 / RF-022).
+    renderPolicies(await api.policies());
   } catch (error) {
     showAlert(message, (error as Error).message, "danger");
   }
@@ -86,21 +64,6 @@ byId<HTMLFormElement>("multiplierForm").addEventListener("submit", (e) => {
     const material = byId<HTMLInputElement>("material").value.trim();
     await api.saveMultiplier(material, Number(byId<HTMLInputElement>("points").value));
     return `Multiplicador de ${material.toUpperCase()} guardado.`;
-  });
-});
-
-byId<HTMLFormElement>("staffForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  void guarded(byId<HTMLButtonElement>("staffBtn"), async () => {
-    await api.createStaff({
-      full_name: byId<HTMLInputElement>("sName").value.trim(),
-      email: byId<HTMLInputElement>("sEmail").value.trim(),
-      password: byId<HTMLInputElement>("sPassword").value,
-      role: byId<HTMLSelectElement>("sRole").value,
-      zone_sector: "Rímac Centro",
-    });
-    byId<HTMLFormElement>("staffForm").reset();
-    return "Personal registrado correctamente.";
   });
 });
 

@@ -1,7 +1,10 @@
+from datetime import datetime
+
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from app.core.security import validate_password_strength
 from app.modules.auth.models import STAFF_ROLES, UserRole
+from app.modules.governance.models import SHIFTS
 
 
 class ParameterUpdateInput(BaseModel):
@@ -62,6 +65,59 @@ class StaffCreateInput(BaseModel):
         return value
 
 
+class StaffUpdateInput(BaseModel):
+    """Edición de un miembro del personal (RF-017, RF-022).
+
+    No tiene campo ``role``: la edición nunca puede servir para escalar
+    privilegios. Si el cliente lo envía, Pydantic lo ignora.
+    ``is_active=True`` reactiva a un usuario desactivado.
+    """
+
+    full_name: str = Field(..., min_length=2, max_length=120)
+    email: EmailStr
+    zone_sector: str = Field("Rímac Centro", min_length=1, max_length=80)
+    is_active: bool | None = None
+
+
+class StaffPasswordResetInput(BaseModel):
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def _strong(cls, value: str) -> str:
+        return validate_password_strength(value)
+
+
+class StaffAssignmentInput(BaseModel):
+    shift: str = Field(..., examples=["TARDE"])
+    zone_sector: str = Field(..., min_length=1, max_length=80, examples=["Rímac Centro"])
+
+    @field_validator("shift")
+    @classmethod
+    def _known_shift(cls, value: str) -> str:
+        normalized = value.strip().upper().replace("Ñ", "N")
+        if normalized not in SHIFTS:
+            raise ValueError("Turno no válido; use: " + ", ".join(SHIFTS))
+        return normalized
+
+    @field_validator("zone_sector")
+    @classmethod
+    def _strip_zone(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("La zona no puede estar vacía")
+        return value
+
+
+class StaffAssignmentResponse(BaseModel):
+    shift: str
+    zone_sector: str
+    assigned_by_id: int | None
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 class StaffResponse(BaseModel):
     """DTO de salida: deliberadamente SIN ``password_hash``."""
 
@@ -71,5 +127,6 @@ class StaffResponse(BaseModel):
     role: UserRole
     zone_sector: str
     is_active: bool
+    assignment: StaffAssignmentResponse | None = None
 
     model_config = {"from_attributes": True}

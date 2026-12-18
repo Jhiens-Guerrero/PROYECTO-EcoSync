@@ -42,7 +42,7 @@ Ver [docs/TESTING.md](docs/TESTING.md), [docs/SECURITY.md](docs/SECURITY.md) y [
 ## Estructura
 ```
 app/core/        config, seguridad (bcrypt/JWT), rate limit, excepciones, Singleton, web (CORS/headers)
-app/modules/     auth · containers · drop_and_go · governance · waste_reports (router → service → repository [→ DAO])
+app/modules/     auth · containers · drop_and_go · governance · waste_reports · routing · plant · rewards · catalog · notifications · dashboard (router → service → repository [→ DAO])
 frontend/src/    api.ts · auth.ts · ui.ts · pages/*.ts · styles/main.css
 tests/unit       servicios con mocks (sin BD)
 tests/integration API real + PostGIS

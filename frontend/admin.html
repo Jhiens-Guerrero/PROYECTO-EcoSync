@@ -41,20 +41,15 @@
         <section class="col-md-6"><div class="eco-card p-3"><h2 class="h6">Multiplicadores activos</h2><div id="multipliers" class="table-responsive"></div></div></section>
       </div>
 
-      <section class="eco-card p-4">
-        <h2 class="h5">Personal operativo</h2>
-        <form id="staffForm" class="row g-2 mb-3">
-          <div class="col-md-3"><input id="sName" class="form-control" placeholder="Nombre completo" aria-label="Nombre" minlength="2" required /></div>
-          <div class="col-md-3"><input id="sEmail" type="email" class="form-control" placeholder="Correo" aria-label="Correo" required /></div>
-          <div class="col-md-2"><input id="sPassword" type="password" class="form-control" placeholder="Contraseña" aria-label="Contraseña" minlength="8" required /></div>
-          <div class="col-md-2">
-            <select id="sRole" class="form-select" aria-label="Rol">
-              <option>COORDINADOR</option><option>SUPERVISOR</option><option>OPERARIO</option><option>CONDUCTOR</option>
-            </select>
-          </div>
-          <div class="col-md-2 d-grid"><button id="staffBtn" class="btn btn-eco" type="submit">Registrar</button></div>
-        </form>
-        <div id="staffTable" class="table-responsive"></div>
+      <section class="eco-card p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <h2 class="h5 mb-1">Personal operativo</h2>
+          <p class="text-muted small mb-0">
+            Alta, edición, restablecimiento de contraseña, desactivación y reactivación,
+            turnos y zonas (RF-017 / RF-022).
+          </p>
+        </div>
+        <a class="btn btn-eco" href="staff.html">Gestionar personal</a>
       </section>
     </main>
     <script type="module" src="/src/pages/admin.ts"></script>

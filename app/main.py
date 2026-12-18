@@ -26,6 +26,10 @@ from app.modules.routing.router import router as routing_router
 from app.modules.plant.router import router as plant_router
 from app.modules.rewards import models as _rewards_models  # noqa: F401
 from app.modules.rewards.router import router as rewards_router
+from app.modules.catalog import models as _catalog_models  # noqa: F401  (Integrante 3)
+from app.modules.catalog.router import router as catalog_router
+from app.modules.notifications.router import router as notifications_router  # Integrante 3
+from app.modules.dashboard.router import router as dashboard_router  # Integrante 3
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -74,6 +78,9 @@ def create_app() -> FastAPI:
         waste_reports_router,
         plant_router,    # Integrante 2 — RF-014, RF-015, RF-016
         rewards_router,  # Integrante 2 — RF-005
+        catalog_router,  # Integrante 3 — RF-006, RF-020
+        notifications_router,  # Integrante 3 — RF-012
+        dashboard_router,  # Integrante 3 — RF-019
     ):
         app.include_router(router, prefix=settings.API_V1_STR)
 

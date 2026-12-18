@@ -6,12 +6,13 @@
 - **JWT:** `POST /auth/login` y `POST /auth/token` emiten un token HS256 con `sub`, `role`, `iat`, `exp` (30 min por defecto). Al decodificar se fija la lista de algoritmos y se exigen `exp/sub/role` (evita `alg: none`).
 - **OAuth2:** `POST /auth/token` implementa el flujo *Resource Owner Password Credentials* y `OAuth2PasswordBearer` protege los endpoints; es lo que usa el botón *Authorize* de `/docs`. No hay proveedor externo (Google, etc.): es OAuth2 con servidor de autorización propio.
 - **Autorización por rol:** `require_roles(...)` en cada router; sin token → 401, rol incorrecto → 403. Matriz probada en `tests/integration/test_authorization.py`.
+- **Alcance por rol en el personal (RF-017 / RF-022):** `/governance/staff*` admite ADMIN y SUPERVISOR, pero el servicio acota qué roles gestiona cada uno (`MANAGEABLE_ROLES`): ADMIN los cuatro roles operativos; SUPERVISOR solo CONDUCTOR y OPERARIO. Fuera de alcance → 403 y el registro no aparece en el listado. La edición no expone `role` (no es vía de escalada). Las políticas (`/governance/policies*`) siguen siendo solo ADMIN. Pruebas: `tests/integration/test_governance_staff.py`.
 - **Identidad desde el token:** `citizen_id` ya no viaja en el cuerpo (evita suplantación).
 
 ## Matriz OWASP
 | Riesgo | Mitigación | Evidencia |
 | --- | --- | --- |
-| A01 Control de acceso | Roles en todos los endpoints sensibles; staff solo creable por ADMIN y nunca como ADMIN | `test_authorization.py`, `test_governance.py` |
+| A01 Control de acceso | Roles en todos los endpoints sensibles; staff gestionable por ADMIN (4 roles) y SUPERVISOR (solo CONDUCTOR/OPERARIO), nunca creable como ADMIN ni CIUDADANO, sin campo `role` en la edición; canjes y alertas acotados al ciudadano del token (ajena = 404) | `test_authorization.py`, `test_governance.py`, `test_governance_staff.py`, `test_catalog.py`, `test_notifications.py` |
 | A02 Fallos criptográficos | bcrypt; clave JWT ≥ 32 caracteres; producción exige `SECRET_KEY` propia | `test_security_core.py`, `test_http_hardening.py` |
 | A03 Inyección | SQLAlchemy parametrizado; validación Pydantic; frontend con `textContent` | `test_sql_injection_payload_is_inert` |
 | A04 Diseño inseguro | Rol de registro fijo CIUDADANO; observadores atómicos (todo o nada) | `test_register_cannot_choose_role`, `test_failing_observer_rolls_back...` |
