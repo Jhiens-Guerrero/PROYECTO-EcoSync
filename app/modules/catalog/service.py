@@ -70,7 +70,7 @@ class CatalogService:
             self.db.commit()
         except IntegrityError:
             self.db.rollback()
-            raise ConflictError("Ya existe una recompensa con ese nombre")
+            raise ConflictError("Ya existe una recompensa con ese nombre") from None
         self.db.refresh(reward)
         return reward
 

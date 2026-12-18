@@ -124,7 +124,7 @@ class StaffRepository:
             self.db.commit()
         except IntegrityError:
             self.db.rollback()
-            raise ConflictError("Correo electrónico ya registrado")
+            raise ConflictError("Correo electrónico ya registrado") from None
         self.db.refresh(user)
         return user
 
@@ -161,6 +161,6 @@ class StaffRepository:
             # Dos gestores crean a la vez la primera asignación del mismo
             # trabajador: la restricción UNIQUE deja pasar solo a uno.
             self.db.rollback()
-            raise ConflictError("La asignación se modificó al mismo tiempo; vuelve a intentarlo")
+            raise ConflictError("La asignación se modificó al mismo tiempo; vuelve a intentarlo") from None
         self.db.refresh(assignment)
         return assignment
